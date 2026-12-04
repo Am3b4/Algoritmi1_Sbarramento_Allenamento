@@ -1,0 +1,17 @@
+dist/
+node_modules/
+coverage/
+.local/
+package-lock.json
+docs/
+*.md
+public/dati/
+strumenti/
+dati/
+domande/
+fonti/
+revisione/
+Esami/
+Lezioni/
+Esercizi/
+Libro/

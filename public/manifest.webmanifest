@@ -1,0 +1,25 @@
+{
+  "name": "Algoritmi 1 — Allenamento",
+  "short_name": "Algoritmi 1",
+  "description": "Applicazione offline per prepararsi allo scritto di Algoritmi 1 — Allenamento.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f7f8fa",
+  "theme_color": "#1f5fa8",
+  "lang": "it",
+  "icons": [
+    {
+      "src": "./favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-maskable.svg",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
+  ]
+}

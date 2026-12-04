@@ -1,10 +1,25 @@
-# Materiale dei docenti (dispense, prove ufficiali, testi estratti): non va pubblicato.
-fonti/
+# Materiale del corso: NON va mai tracciato in git
+/Lezioni/
+/Libro/
+/Pagine/
+/Esami/
+/Esercizi/
+/.local/
+/fonti/
+*.pdf
+*.PDF
 
-# Dati del sito: si rigenerano con `python strumenti/costruisci_sito.py`
-# a partire da dati/ e domande/, che restano l'unica copia da modificare.
-sito/dati/
+# Build, dati generati e dipendenze
+node_modules/
+dist/
+.vite/
+coverage/
+/public/dati/
 
+# Ambiente locale e sistemi
+.env
+.env.*
+.claude/settings.local.json
 __pycache__/
 *.pyc
 .DS_Store

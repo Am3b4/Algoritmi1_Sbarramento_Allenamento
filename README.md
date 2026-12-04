@@ -1,150 +1,59 @@
-# Algoritmi 1 · Allenamento allo sbarramento
+# Algoritmi 1 — Allenamento
 
-Un sito per allenarsi al test di sbarramento di Algoritmi 1: simulazioni realistiche, allenamento per argomento, ripasso degli errori e statistiche per tipo di domanda.
+Applicazione web statica e **PWA offline** (Preact + TypeScript + Vite) per prepararsi allo scritto di **Algoritmi 1**: test di sbarramento (1325 domande su 15 lezioni) e sezione predisposta per gli esercizi scritti della Parte 2.
 
 > **Sito non ufficiale**, fatto da studenti. Non è collegato al corso né ai docenti.
 
-Il sito: <https://am3b4.github.io/Algoritmi1_Sbarramento_Allenamento/>
+Online su GitHub Pages: <https://am3b4.github.io/Algoritmi1_Sbarramento_Allenamento/>
 
-- 1325 domande di 230 tipi, su 15 lezioni.
-- Come il test vero: 15 domande in 15 minuti, +2 / −1 / 0, soglia 18 su 30, una domanda aperta (una funzione ricorsiva da scrivere).
-- Nessun account: risposte e statistiche restano nel browser di chi lo usa. Si esportano e si importano con un file.
-- Sito statico: HTML, CSS e JavaScript semplice, senza framework e senza server.
+## Funzionalità principali
 
-## Come si usa
+- **Simulazione sbarramento (`#/simulazione`)**: 15 domande in 15 minuti (14 multiple + 1 aperta ricorsiva), punteggio `+2 / −1 / 0`, soglia `18/30`, griglia navigazione, flag «Non sono sicuro», salvataggio persistente e opzione tempo aggiuntivo DSA (`+30%`).
+- **Allenamento mirato (`#/allenamento`)**: filtro ad albero `Lezione → Argomento → Tipo`, filtro frequenza alta / formato, feedback immediato con trappole tipiche `E1..En`.
+- **Ripasso errori (`#/ripasso`)**: coda spaziata a 3 caselle (`1 → 3 → 7` giorni) + priorità dinamica sui tipi più deboli.
+- **Teoria (`#/teoria`)**: schede sintetiche per le 15 lezioni con ricerca full-text, ancore stabili e `TheoryDrawer` consultabile durante l'allenamento (pronta ad accogliere le schede `content/theory/L01.md`…`L15.md` dalle slide in `Lezioni/`).
+- **Esercizi scritti Parte 2 (`#/esercizi`)**: sezione predisposta per gli esercizi estesi d'esame (pseudocodice, ricorrenze e complessità), pronta ad accogliere i contenuti dagli appelli in `Esami/`.
+- **Statistiche & Backup (`#/statistiche`)**: andamento simulazioni SVG, analisi *Dove sbaglio?* e *Come sbaglio?*, durata prova, import/export JSON (compatibile anche con i backup precedenti `algo1-allenamento` e migrazione automatica dal vecchio `localStorage`).
+- **Accessibilità & PWA**: pannello Accessibilità (scala testo `100% / 112% / 125%`, alto contrasto WCAG AAA `≥ 7:1`, lettura facilitata DSA), tema Chiaro/Scuro/Sistema, stampa PDF nero su bianco (`@media print`) e funzionamento offline tramite Service Worker.
 
-| Modalità | A cosa serve |
-| --- | --- |
-| **Simulazione** | 14 domande a risposta multipla e una aperta, con il cronometro e la consegna automatica. Alla fine punteggio, esito e spiegazione di ogni domanda. La domanda aperta la valuti tu, confrontandola con la soluzione (0, 1 o 2 punti). |
-| **Allenamento mirato** | Scegli lezioni, argomenti o singoli tipi. Una domanda alla volta, senza tempo, con la spiegazione subito. |
-| **Ripasso errori** | Dieci domande: quelle sbagliate o lasciate in bianco, che tornano dopo 1, 3 e 7 giorni, più domande nuove dei tipi in cui vai peggio. |
-| **Statistiche** | Andamento delle simulazioni, accuratezza per lezione, argomento e tipo, e gli errori tipici in cui cadi più spesso. |
+## Sviluppo locale
 
-Da tastiera: `1`–`4` (o `a`–`d`) per scegliere, `Invio` per confermare o passare alla domanda successiva, `←` `→` per spostarsi nella simulazione.
-
-## Provarlo sul proprio computer
-
-Servono Python 3 e, per le prove, Node 22 o successivo.
+Richiede Node 22+ e Python 3.12+ (per la validazione dati).
 
 ```bash
-python strumenti/costruisci_sito.py
+npm install
+npm run dev
 ```
 
-```bash
-python -m http.server 8765 --directory sito
+Altri comandi utili:
+
+- `npm run build:data`: genera `public/dati/` (gitignorato) da `dati/` e `domande/`.
+- `npm run lint`: esegue ESLint (inclusa purezza `src/engine/`) e controllo Prettier.
+- `npm test`: esegue tutte le suite Vitest (motori, storage, router, contrasto WCAG, copyright, PWA).
+- `npm run build`: verifica TypeScript (`tsc --noEmit`), compila in `dist/` e genera `dist/sw.js`.
+- `npm run check:copyright`: verifica che nessun PDF o cartella dei materiali locali (`Esami/`, `fonti/`, ecc.) sia tracciato.
+- `npm run check:size`: verifica bundle iniziale `< 300 KB` gzip e zero risorse esterne.
+- `python strumenti/esempi.py controlla` e `python strumenti/valida_formato.py`: validazione della banca dati `dati/` e `domande/`.
+
+## Struttura del progetto
+
+```text
+dati/                 catalogo dei 230 tipi di domanda (fonte unica)
+domande/              1325 domande validate (L01.json … L15.json)
+content/              tassonomia argomenti ed esercizi scritti Parte 2
+src/
+  engine/             motori puri TypeScript (punteggi, selezione, stats, parser alberi/array, rubrica)
+  storage/            persistenza IndexedDB + migrazione localStorage + loader catalogo
+  ui/                 interfaccia Preact accessibile, componenti, pagine, temi e PWA
+scripts/              build-data, check-copyright, check-bundle-size, pwa-sw-plugin, contrast.test
+strumenti/            validazione formato domande e gestione esempi locali
+docs/                 PRD, UAC, PIANO, DESIGN-SYSTEM, CONTENUTI, CATALOGO-FEATURE
 ```
 
-Poi si apre `http://localhost:8765`. Il sito non funziona aprendo `index.html` con un doppio clic: il browser non lascia leggere i file delle domande.
+## Cosa resta fuori da Git (Copyright)
 
-## Com'è fatto
-
-```
-dati/                 catalogo dei tipi di domanda, uno per lezione (+ schema.json, indice.json)
-domande/              le domande, un file per lezione: L01.json … L15.json
-sito/                 quello che va online
-  index.html
-  css/stile.css
-  js/app.js           avvio e passaggio tra le schermate
-  js/archivio.js      registro dei tentativi nel browser, esporta e importa
-  js/selezione.js     come si scelgono le domande nelle tre modalità
-  js/statistiche.js   i conti delle statistiche
-  js/alberi.js        lettura e disegno degli alberi
-  js/contenuti.js     testo, codice, array a celle, opzioni
-  js/viste/           una schermata per file
-  dati/               generata da costruisci_sito.py, non va modificata a mano
-strumenti/
-  costruisci_sito.py  prepara sito/dati/ a partire da dati/ e domande/
-  valida_formato.py   controlla il formato delle domande
-  esempi.py           tiene fuori da git il campo `esempio` dei tipi (vedi sotto)
-  prova_logica.mjs    prove della scelta delle domande, del ripasso e delle statistiche
-revisione/            report della revisione delle domande
-```
-
-`dati/` e `domande/` sono l'unica copia da modificare. `sito/dati/` si rigenera con `costruisci_sito.py`: contiene le domande e, del catalogo, solo i campi che il sito usa (titolo, argomento, frequenza, formato, difficoltà e trappole).
-
-### Dati salvati nel browser
-
-| Chiave del localStorage | Contenuto |
-| --- | --- |
-| `algo1.tentativi` | `{versione, elenco}`: una voce per ogni risposta data |
-| `algo1.simulazioni` | `{versione, elenco}`: il riepilogo di ogni simulazione |
-| `algo1.impostazioni` | tema e durata della simulazione |
-| `algo1.sessione` | la simulazione in corso, per riprenderla se la pagina si chiude |
-
-Una voce del registro:
-
-```json
-{"domanda": "L09-T08-03", "tipo": "L09-T08", "esito": "sbagliata", "errore": "E1", "scelta": 0,
- "secondi": 41, "modalita": "simulazione", "sessione": "2026-11-04T18:02:00", "quando": "2026-11-04T18:05:12Z"}
-```
-
-`esito` vale `giusta`, `sbagliata`, `bianca` oppure, per le aperte, `aperta-0`, `aperta-1`, `aperta-2`. La coda del ripasso non si salva: si ricalcola dal registro, così resta giusta anche dopo un'importazione.
-
-## Pubblicarlo su GitHub Pages
-
-1. Creare il repository e caricare questa cartella sul ramo `main`.
-2. In **Settings → Pages**, alla voce **Source**, scegliere **GitHub Actions**.
-3. A ogni modifica il controllo automatico (`.github/workflows/pubblica.yml`) valida le domande, prova la logica, genera `sito/dati/` e pubblica `sito/`.
-
-Il pulsante «Segnala un errore» apre una issue già compilata con l'id della domanda. L'indirizzo del repository è scritto in `sito/js/config.js`, alla voce `repo`: chi copia il progetto in un altro repository deve cambiarlo.
-
-### Cosa non va online
-
-Dispense, prove ufficiali e testi estratti sono materiale dei docenti: stanno nella cartella `fonti/`, esclusa dal `.gitignore`.
-
-Lo stesso vale per il campo `esempio` dei tipi di domanda, perché alcuni esempi riprendono quasi alla lettera le prove ufficiali. Nel repository i file di `dati/` non lo contengono: gli esempi stanno in `fonti/esempi/`, solo sul computer di chi genera le domande.
-
-```bash
-python strumenti/esempi.py rimetti
-```
-
-li riporta in `dati/` per lavorare alla generazione di nuove varianti, e
-
-```bash
-python strumenti/esempi.py togli
-```
-
-li toglie di nuovo prima di un commit. Il controllo automatico rifiuta una modifica che li contiene.
-
-## Contribuire
-
-- **Hai trovato un errore in una domanda?** Usa «Segnala un errore» sotto la spiegazione, oppure apri una issue con l'id della domanda.
-- **Vuoi correggere o aggiungere domande?** Modifica `domande/LNN.json` e proponi la modifica con una pull request. Non serve toccare il codice.
-
-Una domanda a risposta multipla:
-
-```json
-{
-  "id": "L09-T08-03",
-  "tipo": "L09-T08",
-  "formato": "multipla",
-  "difficolta": 2,
-  "testo": "Dal min-heap A = [3, 5, 4, 9, 6, 8, 7, 10] si estrae il minimo (heappop). Che array si ottiene?",
-  "codice": null,
-  "albero": null,
-  "opzioni": ["[4, 5, 10, 9, 6, 8, 7]", "[4, 5, 6, 7, 8, 9, 10]", "[4, 5, 8, 9, 6, 10, 7]", "[4, 5, 7, 9, 6, 8, 10]"],
-  "corretta": 3,
-  "errori": ["E1", "E3", "E2", null],
-  "spiegazione": "Il 10 va in radice e scende verso il figlio minore: prima 4, poi 7."
-}
-```
-
-- `id` è l'id del tipo più un numero progressivo. Non va mai cambiato: il registro dei tentativi lo usa.
-- `corretta` è l'indice dell'opzione giusta, da 0 a 3. Il sito mescola le opzioni a ogni presentazione.
-- `errori` dice, per ogni opzione sbagliata, quale trappola del tipo la produce: `E1` è la prima voce di `trappole` nel catalogo, `E2` la seconda; `altro` se non corrisponde a nessuna; `null` per l'opzione giusta.
-- `albero` usa la notazione `8(4(2, -), 10)`: il sito lo disegna. Disegna anche gli alberi scritti così nel testo e nelle opzioni, e mostra a celle gli array come `[3, 5, 4]`.
-- Le domande aperte hanno `soluzione` e `controlli` al posto di `opzioni`, `corretta` ed `errori`.
-
-Le regole complete sono in `ISTRUZIONI_VARIANTI.md`. Prima di proporre una modifica:
-
-```bash
-python strumenti/valida_formato.py
-```
-
-```bash
-node strumenti/prova_logica.mjs
-```
+Dispense, appelli ufficiali (`Esami/`, `Lezioni/`, `Esercizi/`, `Libro/`, `fonti/`, `.local/`, `*.pdf`) ed eventuali esempi estratti non vanno mai tracciati né pubblicati. Lo script `npm run check:copyright` e la CI bloccano qualsiasi violazione.
 
 ## Licenze
 
-Codice con licenza MIT. Domande e catalogo dei tipi con licenza CC BY-SA 4.0. I dettagli sono nel file `LICENSE`.
+Codice con licenza MIT. Domande e catalogo dei tipi con licenza CC BY-SA 4.0 (vedi [`LICENSE`](./LICENSE)).
