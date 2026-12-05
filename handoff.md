@@ -8,7 +8,7 @@
 |---|---|
 | Ultimo aggiornamento | 2026-12-04 |
 | Fase completata | **Fase 5 — CI/CD GitHub Pages (`deploy.yml`), pulizia legacy e verifica finale** |
-| **Prossima fase** | **Popolamento Teoria (`Lezioni/` → `content/theory/`) ed Esercizi Parte 2 (`Esami/` → `content/exercises/`)** |
+| **Prossima fase** | **Popolamento Teoria (`Lezioni/` → `content/theory/`) quando disponibili le dispense** |
 | Stato della fase in corso | Completata |
 | Repository git | `Am3b4/Algoritmi1_Sbarramento_Allenamento` (`main`) |
 | URL GitHub Pages | `https://am3b4.github.io/Algoritmi1_Sbarramento_Allenamento/` |
@@ -26,7 +26,7 @@
 - Persistenza (`src/storage/`): IndexedDB via `kv.ts` con migrazione one-shot idempotente dalle chiavi `localStorage` legacy (`algo1.*` e `algo1-theme`), export/import deduplicato compatibile con `algo1-allenamento` v1, loader `catalog.ts` via `BASE_URL`.
 - UI (`src/ui/`): stili di dominio in `src/ui/algo.css` basati sui token CSS di `styles.css` (WCAG AAA, DSA, `@media print`), `Home` sincrona + tutte le altre pagine (`Exam`, `Training`, `Review`, `Exercises`, `Correction`, `Stats`) in lazy splitting.
 - Impostazioni (durata simulazione, tempo extra DSA, backup JSON, azzera dati) integrate nella pagina `#/statistiche` per mantenere la barra header compatta.
-- Sezione `#/esercizi` (Parte 2 — esercizi scritti da `Esami/`): pagina vuota pronta + flusso completo sbloccato appena `content/exercises/index.ts` viene popolato.
+- Sezione `#/esercizi` (Parte 2 — esercizi scritti da `Esami/`): 10 esercizi originali (5 Tipo 1 + 5 Tipo 2) in `content/exercises/`, correzione a 3 livelli (`analizzaPseudocodice`, `quickChecks`, rubrica pesata 0/Metà/Pieni su 10 pt), salvataggio `writtenAttempts` su IndexedDB e simulazione Parte 2 su 20 pt + voto combinato su 30.
 - Sezione `#/teoria` (`Theory.tsx` + `TheoryDrawer.tsx` + `content/theory/index.ts`): scopre automaticamente `content/theory/L01..L15.md`; finché è vuota mostra le 15 lezioni programmate con link rapido ad Allenamento.
 - Pulizia legacy completata: `technical-design.md`, `_template-materia/`, `sito/`, `.github/workflows/pubblica.yml`, `strumenti/costruisci_sito.py`, `strumenti/prova_logica.mjs` rimossi.
 
@@ -49,3 +49,4 @@
 | Fase 4 | 2026-12-04 | — | `content/exercises/index.ts` (vuoto, pronto per `Esami/`) e `src/ui/pages/Exercises.tsx` in lazy loading |
 | Fase 5 | 2026-12-04 | — | `.github/workflows/deploy.yml`, rimozione legacy (`sito/`, `pubblica.yml`, script vecchi), aggiornamento `README.md` / `.claude/launch.json` e verifiche finali |
 | Teoria | 2026-12-04 | — | Aggiunto modulo `#/teoria` (`src/engine/theory.ts`, `content/theory/index.ts`, `Theory.tsx`, `TheoryDrawer.tsx`) predisposto per `Lezioni/` |
+| Parte 2 | 2026-12-05 | — | 10 esercizi originali in `content/exercises/`, motore `written.ts` con controllo statico/quickChecks/rubrica, `writtenAttempts` in `archive.ts`, UI completa e Simulazione Parte 2 in `Exercises.tsx` |

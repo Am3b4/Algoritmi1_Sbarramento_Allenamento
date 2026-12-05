@@ -7,6 +7,7 @@ import {
   type SimulazioneRecord,
   type Tentativo,
 } from '../engine/types';
+import type { RubricStatus } from '../engine/written';
 import { getStore, type LocalStore } from './kv';
 
 export const ARCHIVE_APP = 'algo1-allenamento';
@@ -23,6 +24,7 @@ const LEGACY_KEYS = {
 const META_KEYS = {
   tentativi: 'tentativi',
   simulazioni: 'simulazioni',
+  writtenAttempts: 'writtenAttempts',
   impostazioni: 'impostazioni',
   sessione: 'sessione',
   migratedLegacy: 'migratedLegacyV1',
@@ -46,12 +48,23 @@ export interface SessioneSimulazione {
   durata: number;
 }
 
+export interface WrittenAttemptRecord {
+  exerciseId: string;
+  quando: string;
+  draft: string;
+  quickAnswers: Record<string, number>;
+  rubricStatuses: Record<string, RubricStatus>;
+  score: number;
+  maxScore: number;
+}
+
 export interface BackupPayload {
   app: typeof ARCHIVE_APP;
   versione: number;
   esportato: string;
   tentativi: Tentativo[];
   simulazioni: SimulazioneRecord[];
+  writtenAttempts?: WrittenAttemptRecord[];
   impostazioni: ImpostazioniUtente;
 }
 
@@ -63,6 +76,7 @@ export interface LegacyStorageLike {
 export interface Archive {
   tentativi(): readonly Tentativo[];
   simulazioni(): readonly SimulazioneRecord[];
+  writtenAttempts(): readonly WrittenAttemptRecord[];
   impostazioni(): ImpostazioniUtente;
   sessioneInCorso(): SessioneSimulazione | null;
   subscribe(fn: () => void): () => void;
@@ -70,6 +84,7 @@ export interface Archive {
   tentativiDi(sessione: string): Tentativo[];
   valutaAperta(sessione: string, idDomanda: string, voto: 0 | 1 | 2): Promise<void>;
   aggiungiSimulazione(riepilogo: SimulazioneRecord): Promise<void>;
+  salvaWrittenAttempt(record: WrittenAttemptRecord): Promise<void>;
   salvaImpostazioni(modifiche: Partial<ImpostazioniUtente>): Promise<void>;
   salvaSessione(sessione: SessioneSimulazione): Promise<void>;
   cancellaSessione(): Promise<void>;
@@ -144,8 +159,23 @@ function isValidSimulazione(raw: unknown): raw is SimulazioneRecord {
   return typeof s['sessione'] === 'string' && s['sessione'].length > 0;
 }
 
+function isValidWrittenAttempt(raw: unknown): raw is WrittenAttemptRecord {
+  if (!raw || typeof raw !== 'object') return false;
+  const w = raw as Record<string, unknown>;
+  return (
+    typeof w['exerciseId'] === 'string' &&
+    w['exerciseId'].length > 0 &&
+    typeof w['quando'] === 'string' &&
+    typeof w['score'] === 'number'
+  );
+}
+
 function attemptKey(t: Pick<Tentativo, 'sessione' | 'domanda' | 'quando'>): string {
   return `${t.sessione}|${t.domanda}|${t.quando}`;
+}
+
+function writtenKey(w: Pick<WrittenAttemptRecord, 'exerciseId' | 'quando'>): string {
+  return `${w.exerciseId}|${w.quando}`;
 }
 
 export async function createArchive(
@@ -163,6 +193,9 @@ export async function createArchive(
   let simulazioniList = extractList<SimulazioneRecord>(
     await store.get('meta', META_KEYS.simulazioni),
   ).map((s) => ({ ...s }));
+  let writtenList = extractList<WrittenAttemptRecord>(
+    await store.get('meta', META_KEYS.writtenAttempts),
+  ).map((w) => structuredClone(w));
   let impostazioniState = sanitizeImpostazioni(await store.get('meta', META_KEYS.impostazioni));
   let sessioneState: SessioneSimulazione | null =
     (await store.get<SessioneSimulazione>('meta', META_KEYS.sessione)) ?? null;
@@ -286,6 +319,9 @@ export async function createArchive(
     simulazioni() {
       return simulazioniList;
     },
+    writtenAttempts() {
+      return writtenList;
+    },
     impostazioni() {
       return { ...impostazioniState };
     },
@@ -333,6 +369,14 @@ export async function createArchive(
       simulazioniList.push({ ...riepilogo });
       await saveSimulazioni();
     },
+    async salvaWrittenAttempt(record) {
+      writtenList.push(structuredClone(record));
+      await store.set('meta', META_KEYS.writtenAttempts, {
+        versione: ARCHIVE_VERSION,
+        elenco: writtenList,
+      });
+      notify();
+    },
     async salvaImpostazioni(modifiche) {
       impostazioniState = {
         minuti:
@@ -364,6 +408,7 @@ export async function createArchive(
         esportato: new Date().toISOString(),
         tentativi: tentativiList.map((t) => ({ ...t })),
         simulazioni: simulazioniList.map((s) => ({ ...s })),
+        writtenAttempts: writtenList.map((w) => structuredClone(w)),
         impostazioni: { ...impostazioniState },
       };
     },
@@ -394,6 +439,14 @@ export async function createArchive(
       simulazioniList.push(...nuoveSimulazioni.map((s) => ({ ...s })));
       simulazioniList.sort((a, b) => String(a.quando).localeCompare(String(b.quando)));
 
+      const writtenPresenti = new Set(writtenList.map(writtenKey));
+      const rawWritten = Array.isArray(file['writtenAttempts']) ? file['writtenAttempts'] : [];
+      const nuoviWritten = rawWritten
+        .filter(isValidWrittenAttempt)
+        .filter((w) => !writtenPresenti.has(writtenKey(w)));
+      writtenList.push(...nuoviWritten.map((w) => structuredClone(w)));
+      writtenList.sort((a, b) => String(a.quando).localeCompare(String(b.quando)));
+
       await store.set('meta', META_KEYS.tentativi, {
         versione: ARCHIVE_VERSION,
         elenco: tentativiList,
@@ -402,6 +455,12 @@ export async function createArchive(
         versione: ARCHIVE_VERSION,
         elenco: simulazioniList,
       });
+      if (nuoviWritten.length > 0) {
+        await store.set('meta', META_KEYS.writtenAttempts, {
+          versione: ARCHIVE_VERSION,
+          elenco: writtenList,
+        });
+      }
       notify();
 
       return {
@@ -412,12 +471,17 @@ export async function createArchive(
     async azzera() {
       tentativiList = [];
       simulazioniList = [];
+      writtenList = [];
       sessioneState = null;
       await store.set('meta', META_KEYS.tentativi, {
         versione: ARCHIVE_VERSION,
         elenco: [],
       });
       await store.set('meta', META_KEYS.simulazioni, {
+        versione: ARCHIVE_VERSION,
+        elenco: [],
+      });
+      await store.set('meta', META_KEYS.writtenAttempts, {
         versione: ARCHIVE_VERSION,
         elenco: [],
       });

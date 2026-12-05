@@ -238,4 +238,46 @@ describe('archive storage', () => {
     expect(archive.simulazioni()).toHaveLength(0);
     expect(archive.impostazioni()).toEqual({ minuti: 15, dsaExtraTime: false });
   });
+
+  it('salva, esporta, importa senza duplicati e azzera i tentativi scritti Parte 2', async () => {
+    const store = await getStore();
+    await store.clearAll();
+    const archive = await createArchive(store, null);
+
+    await archive.salvaWrittenAttempt({
+      exerciseId: 'EX1-01',
+      quando: '2026-12-05T10:00:00Z',
+      draft: 'def diff_estremi(A):\n    # ok\n    return []',
+      quickAnswers: { q1: 1 },
+      rubricStatuses: { r1: 'full', r2: 'partial' },
+      score: 8,
+      maxScore: 10,
+    });
+
+    expect(archive.writtenAttempts()).toHaveLength(1);
+    const reopened = await createArchive(await getStore(), null);
+    expect(reopened.writtenAttempts()[0]?.score).toBe(8);
+
+    const exported = JSON.parse(JSON.stringify(archive.esporta())) as {
+      app: string;
+      versione: number;
+      tentativi: Tentativo[];
+      simulazioni: SimulazioneRecord[];
+      writtenAttempts?: unknown[];
+    };
+    expect(exported.writtenAttempts).toHaveLength(1);
+
+    const fresh = await createArchive(memoryStore(), null);
+    await fresh.importa(exported);
+    await fresh.importa(exported); // idempotente
+    expect(fresh.writtenAttempts()).toHaveLength(1);
+
+    // Compatibile con backup v1 senza writtenAttempts
+    delete exported.writtenAttempts;
+    await fresh.importa(exported);
+    expect(fresh.writtenAttempts()).toHaveLength(1);
+
+    await archive.azzera();
+    expect(archive.writtenAttempts()).toHaveLength(0);
+  });
 });

@@ -1,8 +1,8 @@
 import type { WrittenExercise } from '../../src/engine/written';
+import { EXERCISES_PART1 } from './part1';
+import { EXERCISES_PART2 } from './part2';
 
-/**
- * Registro degli esercizi scritti per la Parte 2 dell'esame.
- * Popolare questa lista con esercizi originali dopo aver caricato i PDF in Esami/
- * ed estratto i testi localmente tramite `python scripts/extract_pdfs.py`.
- */
-export const WRITTEN_EXERCISES: readonly WrittenExercise[] = [];
+export const WRITTEN_EXERCISES: readonly WrittenExercise[] = [
+  ...EXERCISES_PART1,
+  ...EXERCISES_PART2,
+];

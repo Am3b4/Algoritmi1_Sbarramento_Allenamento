@@ -49,7 +49,7 @@ export function Home(props: AppPageProps) {
     {
       route: 'esercizi',
       title: 'Esercizi scritti (Parte 2)',
-      text: 'Sezione predisposta per gli esercizi estesi di pseudocodice e ricorrenze.',
+      text: '10 problemi originali su array, alberi e liste con correzione a 3 livelli e simulazione da 20 punti.',
     },
     {
       route: 'statistiche',
