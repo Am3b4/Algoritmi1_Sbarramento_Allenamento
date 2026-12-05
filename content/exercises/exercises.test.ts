@@ -293,12 +293,38 @@ function refVerificaLivelloFoglie(r: BTreeMockNode | null): [boolean, number] {
   return [okTot, hMax + 1];
 }
 
+function refAltezzaEMinimo(r: BTreeMockNode | null): [number, number | null] {
+  if (!r || r.chiavi.length === 0) return [-1, null];
+  if (r.isLeaf) return [0, r.chiavi[0]!];
+  const [h, minVal] = refAltezzaEMinimo(r.figli[0] ?? null);
+  return [h + 1, minVal];
+}
+
+function refVerificaEConta(r: BTreeMockNode | null, t: number, isRoot = true): [boolean, number] {
+  if (!r) return [true, 0];
+  const k = r.chiavi.length;
+  const minK = isRoot ? 1 : t - 1;
+  let ok = k >= minK && k <= 2 * t - 1;
+  if (r.isLeaf) {
+    if (r.figli.length !== 0) ok = false;
+    return [ok, k];
+  }
+  if (r.figli.length !== k + 1) ok = false;
+  let tot = k;
+  for (const c of r.figli) {
+    const [okC, cntC] = refVerificaEConta(c, t, false);
+    if (!okC) ok = false;
+    tot += cntC;
+  }
+  return [ok, tot];
+}
+
 describe('banca esercizi Parte 2', () => {
-  it('contiene 20 esercizi validi (10 Esercizio 1 + 10 Esercizio 2) con rubrica da 10 punti', () => {
-    expect(WRITTEN_EXERCISES).toHaveLength(20);
+  it('contiene 22 esercizi validi (10 Esercizio 1 + 12 Esercizio 2) con rubrica da 10 punti', () => {
+    expect(WRITTEN_EXERCISES).toHaveLength(22);
     expect(WRITTEN_EXERCISES.filter((e) => e.category === 'esercizio-1')).toHaveLength(10);
-    expect(WRITTEN_EXERCISES.filter((e) => e.category === 'esercizio-2')).toHaveLength(10);
-    expect(new Set(WRITTEN_EXERCISES.map((e) => e.id)).size).toBe(20);
+    expect(WRITTEN_EXERCISES.filter((e) => e.category === 'esercizio-2')).toHaveLength(12);
+    expect(new Set(WRITTEN_EXERCISES.map((e) => e.id)).size).toBe(22);
 
     for (const ex of WRITTEN_EXERCISES) {
       expect(ex.points).toBe(10);
@@ -422,5 +448,33 @@ describe('banca esercizi Parte 2', () => {
     };
     expect(refVerificaLivelloFoglie(bTreeValido)).toEqual([true, 1]);
     expect(refVerificaLivelloFoglie(bTreeNonValido)).toEqual([false, 2]);
+
+    const bTreeMin: BTreeMockNode = {
+      chiavi: [25, 50],
+      isLeaf: false,
+      figli: [bLeaf([6, 14]), bLeaf([35]), bLeaf([62, 80])],
+    };
+    expect(refAltezzaEMinimo(bTreeMin)).toEqual([1, 6]);
+    expect(refAltezzaEMinimo(bLeaf([18, 29]))).toEqual([0, 18]);
+    expect(
+      refAltezzaEMinimo({
+        chiavi: [40],
+        isLeaf: false,
+        figli: [{ chiavi: [15], isLeaf: false, figli: [bLeaf([4, 9]), bLeaf([20])] }, bLeaf([55])],
+      }),
+    ).toEqual([2, 4]);
+
+    const bCapValido: BTreeMockNode = {
+      chiavi: [30],
+      isLeaf: false,
+      figli: [bLeaf([10, 20]), bLeaf([40, 50, 60])],
+    };
+    const bCapNonValido: BTreeMockNode = {
+      chiavi: [30],
+      isLeaf: false,
+      figli: [bLeaf([10, 20]), bLeaf([40])],
+    };
+    expect(refVerificaEConta(bCapValido, 2)).toEqual([true, 6]);
+    expect(refVerificaEConta(bCapNonValido, 3)).toEqual([false, 4]);
   });
 });

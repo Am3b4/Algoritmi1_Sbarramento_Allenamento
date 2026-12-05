@@ -1,0 +1,1229 @@
+{
+  "lezione": 16,
+  "domande": [
+    {
+      "id": "L16-T01-01",
+      "tipo": "L16-T01",
+      "formato": "multipla",
+      "difficolta": 1,
+      "testo": "Perché i B-alberi sono preferiti agli alberi AVL per indicizzare grandi basi di dati su disco o SSD?",
+      "codice": null,
+      "albero": null,
+      "opzioni": [
+        "Perché ogni nodo del B-albero ospita molte chiavi in un unico blocco disco, riducendo l'altezza a O(log_t n) e quindi il numero di accessi I/O",
+        "Perché i B-alberi usano sempre memoria RAM inferiore a quella di un array ordinato",
+        "Perché i B-alberi garantiscono ricerca in tempo Θ(1) nel caso peggiore senza confronti",
+        "Perché gli alberi AVL non mantengono le chiavi in ordine crescente"
+      ],
+      "corretta": 0,
+      "errori": [
+        null,
+        "E2",
+        "E4",
+        "E1"
+      ],
+      "spiegazione": "Su memoria secondaria il collo di bottiglia è il numero di letture di pagina/blocco: un nodo di B-albero con t grande raggruppa fino a 2t − 1 chiavi per blocco, abbattendo la profondità a O(log_t n) rispetto a O(log₂ n) degli AVL."
+    },
+    {
+      "id": "L16-T01-02",
+      "tipo": "L16-T01",
+      "formato": "multipla",
+      "difficolta": 1,
+      "testo": "Quale delle seguenti affermazioni sulle foglie di un B-albero non vuoto è sempre vera?",
+      "codice": null,
+      "albero": null,
+      "opzioni": [
+        "Le profondità di due foglie qualsiasi possono differire al massimo di 1",
+        "Tutte le foglie si trovano esattamente alla stessa profondità",
+        "Ogni foglia contiene esattamente una chiave",
+        "Ogni foglia può avere fino a t puntatori a figli non nulli"
+      ],
+      "corretta": 1,
+      "errori": [
+        "E3",
+        null,
+        "E4",
+        "E1"
+      ],
+      "spiegazione": "Per definizione di B-albero tutte le foglie hanno esattamente la medesima profondità dalla radice. Ogni foglia diversa dalla radice contiene tra t − 1 e 2t − 1 chiavi e nessun figlio."
+    },
+    {
+      "id": "L16-T01-03",
+      "tipo": "L16-T01",
+      "formato": "multipla",
+      "difficolta": 2,
+      "testo": "Quale delle seguenti affermazioni su un B-albero di grado minimo t ≥ 2 è FALSA?",
+      "codice": null,
+      "albero": null,
+      "opzioni": [
+        "Le chiavi all'interno di ciascun nodo sono memorizzate in ordine non decrescente",
+        "Un nodo interno con k chiavi possiede k + 1 figli che separano k + 1 intervalli di valori",
+        "Il bilanciamento viene ripristinato tramite rotazioni singole o doppie basate sul fattore bf",
+        "Con t = 2 ogni nodo diverso dalla radice contiene 1, 2 oppure 3 chiavi"
+      ],
+      "corretta": 2,
+      "errori": [
+        "E4",
+        "E4",
+        null,
+        "E1"
+      ],
+      "spiegazione": "I B-alberi non usano rotazioni AVL né fattori di bilanciamento bf: il bilanciamento perfetto delle foglie è garantito da split (in inserimento) e prestiti/fusioni (in cancellazione)."
+    },
+    {
+      "id": "L16-T01-04",
+      "tipo": "L16-T01",
+      "formato": "multipla",
+      "difficolta": 1,
+      "testo": "In un B-albero, se un nodo interno contiene le chiavi ordinate k₀ < k₁ < k₂ e ha quattro figli F₀, F₁, F₂, F₃, quale proprietà deve valere per ogni chiave x presente nel sottoalbero radicato in F₂?",
+      "codice": null,
+      "albero": null,
+      "opzioni": [
+        "x ≤ k₁",
+        "k₀ ≤ x ≤ k₁",
+        "x ≥ k₂",
+        "k₁ ≤ x ≤ k₂"
+      ],
+      "corretta": 3,
+      "errori": [
+        "E4",
+        "E4",
+        "E4",
+        null
+      ],
+      "spiegazione": "Le k chiavi di un nodo interno fungono da separatori per i k + 1 sottoalberi: F₀ sta prima di k₀, F₁ sta tra k₀ e k₁, F₂ sta tra k₁ e k₂, e F₃ dopo k₂."
+    },
+    {
+      "id": "L16-T01-05",
+      "tipo": "L16-T01",
+      "formato": "multipla",
+      "difficolta": 2,
+      "testo": "Perché un B-albero con grado minimo t = 2 viene spesso chiamato albero 2-3-4?",
+      "codice": null,
+      "albero": null,
+      "opzioni": [
+        "Perché può avere solo altezze pari a 2, 3 o 4",
+        "Perché ogni nodo interno può avere 2, 3 oppure 4 figli",
+        "Perché il fattore di carico può valere 2, 3 o 4",
+        "Perché ogni nodo contiene da 2 a 4 chiavi"
+      ],
+      "corretta": 1,
+      "errori": [
+        "E4",
+        null,
+        "E2",
+        "E4"
+      ],
+      "spiegazione": "Con t = 2 ogni nodo ha da t − 1 = 1 a 2t − 1 = 3 chiavi (anche la radice se l'albero non è vuoto), quindi ogni nodo interno ha da 2 a 4 figli."
+    },
+    {
+      "id": "L16-T01-06",
+      "tipo": "L16-T01",
+      "formato": "multipla",
+      "difficolta": 1,
+      "testo": "Nella rappresentazione tipica di un nodo di B-albero (campi t, is_leaf, chiavi, figli), a che cosa serve l'attributo booleano is_leaf?",
+      "codice": null,
+      "albero": null,
+      "opzioni": [
+        "A indicare se il nodo ha esattamente t − 1 chiavi",
+        "A segnalare se il nodo è in stato di overflow dopo uno split",
+        "A distinguere i nodi foglia (privi di figli) dai nodi interni per arrestare le discese ricorsive",
+        "A verificare se il nodo è la radice dell'albero"
+      ],
+      "corretta": 2,
+      "errori": [
+        "E4",
+        "E4",
+        null,
+        "E2"
+      ],
+      "spiegazione": "is_leaf vale True sulle foglie (che non hanno figli da attraversare) e False sui nodi interni (che possiedono len(chiavi) + 1 puntatori in figli)."
+    },
+    {
+      "id": "L16-T02-01",
+      "tipo": "L16-T02",
+      "formato": "multipla",
+      "difficolta": 2,
+      "testo": "In un B-albero di grado minimo t = 4, quante chiavi può contenere come minimo e come massimo un nodo DIVERSO dalla radice?",
+      "codice": null,
+      "albero": null,
+      "opzioni": [
+        "Minimo 4, massimo 8",
+        "Minimo 3, massimo 7",
+        "Minimo 1, massimo 7",
+        "Minimo 3, massimo 8"
+      ],
+      "corretta": 1,
+      "errori": [
+        "E3",
+        null,
+        "E1",
+        "E2"
+      ],
+      "spiegazione": "Ogni nodo diverso dalla radice contiene da t − 1 a 2t − 1 chiavi: per t = 4 il minimo è 4 − 1 = 3 chiavi e il massimo è 2·4 − 1 = 7 chiavi."
+    },
+    {
+      "id": "L16-T02-02",
+      "tipo": "L16-T02",
+      "formato": "multipla",
+      "difficolta": 2,
+      "testo": "In un B-albero di grado minimo t = 5, quanti figli può avere un nodo interno DIVERSO dalla radice?",
+      "codice": null,
+      "albero": null,
+      "opzioni": [
+        "Da 4 a 9 figli",
+        "Da 2 a 9 figli",
+        "Da 5 a 10 figli",
+        "Da 4 a 10 figli"
+      ],
+      "corretta": 2,
+      "errori": [
+        "E2",
+        "E1",
+        null,
+        "E3"
+      ],
+      "spiegazione": "Con t = 5 un nodo interno diverso dalla radice ha tra t − 1 = 4 e 2t − 1 = 9 chiavi, quindi ha k + 1 figli: tra t = 5 e 2t = 10 figli."
+    },
+    {
+      "id": "L16-T02-03",
+      "tipo": "L16-T02",
+      "formato": "multipla",
+      "difficolta": 1,
+      "testo": "In un B-albero non vuoto di grado minimo t = 6 con n = 100 chiavi, qual è il numero MINIMO di chiavi che può contenere la radice?",
+      "codice": null,
+      "albero": null,
+      "opzioni": [
+        "1",
+        "5",
+        "6",
+        "11"
+      ],
+      "corretta": 0,
+      "errori": [
+        null,
+        "E1",
+        "E3",
+        "E2"
+      ],
+      "spiegazione": "La radice è l'unico nodo esonerato dal minimo t − 1: purché l'albero non sia vuoto, può contenere anche una sola chiave (avendo così 2 figli se l'albero ha altezza ≥ 1)."
+    },
+    {
+      "id": "L16-T02-04",
+      "tipo": "L16-T02",
+      "formato": "multipla",
+      "difficolta": 1,
+      "testo": "Un nodo interno di un B-albero con grado minimo t = 7 contiene esattamente 11 chiavi. Quanti figli possiede?",
+      "codice": null,
+      "albero": null,
+      "opzioni": [
+        "7",
+        "11",
+        "14",
+        "12"
+      ],
+      "corretta": 3,
+      "errori": [
+        "E3",
+        "E4",
+        "E2",
+        null
+      ],
+      "spiegazione": "Qualunque nodo interno di un B-albero avente k chiavi possiede esattamente k + 1 figli che partizionano gli intervalli tra le chiavi: con k = 11 i figli sono 12."
+    },
+    {
+      "id": "L16-T02-05",
+      "tipo": "L16-T02",
+      "formato": "multipla",
+      "difficolta": 1,
+      "testo": "Qual è il numero MASSIMO di chiavi che può contenere qualunque nodo di un B-albero di grado minimo t = 3?",
+      "codice": null,
+      "albero": null,
+      "opzioni": [
+        "5",
+        "6",
+        "3",
+        "7"
+      ],
+      "corretta": 0,
+      "errori": [
+        null,
+        "E2",
+        "E3",
+        "E4"
+      ],
+      "spiegazione": "Ogni nodo (radice compresa) contiene al più 2t − 1 chiavi: con t = 3 il massimo è 2·3 − 1 = 5 chiavi."
+    },
+    {
+      "id": "L16-T02-06",
+      "tipo": "L16-T02",
+      "formato": "multipla",
+      "difficolta": 2,
+      "testo": "In un B-albero di altezza h ≥ 1 e grado minimo t = 4, quanti figli può avere la RADICE?",
+      "codice": null,
+      "albero": null,
+      "opzioni": [
+        "Da 4 a 8 figli",
+        "Da 1 a 7 figli",
+        "Da 2 a 8 figli",
+        "Da 2 a 7 figli"
+      ],
+      "corretta": 2,
+      "errori": [
+        "E1",
+        "E4",
+        null,
+        "E2"
+      ],
+      "spiegazione": "Con altezza h ≥ 1 la radice non è una foglia e contiene da 1 a 2t − 1 = 7 chiavi, quindi ha k + 1 figli: tra 2 e 2t = 8 figli."
+    },
+    {
+      "id": "L16-T03-01",
+      "tipo": "L16-T03",
+      "formato": "multipla",
+      "difficolta": 2,
+      "testo": "Dato un B-albero non vuoto di grado minimo t ≥ 2 e altezza h (con la radice a profondità 0), quale espressione fornisce il limite superiore esatto all'altezza h in funzione del numero di chiavi n?",
+      "codice": null,
+      "albero": null,
+      "opzioni": [
+        "h ≤ log₂((n + 1) / 2)",
+        "h ≤ log_t((n + 1) / 2)",
+        "h ≤ log_t(n) + 1",
+        "h ≤ 2 · log_t(n)"
+      ],
+      "corretta": 1,
+      "errori": [
+        "E2",
+        null,
+        "E1",
+        "E4"
+      ],
+      "spiegazione": "Un B-albero di altezza h ≥ 0 ha almeno n ≥ 2·t^h − 1 chiavi (per h = 0 vale 2·1 − 1 = 1); risolvendo rispetto ad h si ricava t^h ≤ (n + 1)/2, cioè h ≤ log_t((n + 1)/2)."
+    },
+    {
+      "id": "L16-T03-02",
+      "tipo": "L16-T03",
+      "formato": "multipla",
+      "difficolta": 2,
+      "testo": "Qual è il numero MINIMO di chiavi presenti in un B-albero di grado minimo t = 3 e altezza h = 2 (radice a profondità 0)?",
+      "codice": null,
+      "albero": null,
+      "opzioni": [
+        "8",
+        "12",
+        "17",
+        "26"
+      ],
+      "corretta": 2,
+      "errori": [
+        "E1",
+        "E4",
+        null,
+        "E3"
+      ],
+      "spiegazione": "Con t = 3 ed h = 2: la radice ha almeno 1 chiave (2 figli); al livello 1 ci sono 2 nodi da t − 1 = 2 chiavi ciascuno (totale 4 chiavi e 6 figli); al livello 2 ci sono 6 foglie da 2 chiavi (12 chiavi). Totale = 1 + 4 + 12 = 17 = 2·3² − 1."
+    },
+    {
+      "id": "L16-T03-03",
+      "tipo": "L16-T03",
+      "formato": "multipla",
+      "difficolta": 2,
+      "testo": "Qual è il numero MINIMO di chiavi presenti in un B-albero di grado minimo t = 2 e altezza h = 3 (radice a profondità 0)?",
+      "codice": null,
+      "albero": null,
+      "opzioni": [
+        "7",
+        "15",
+        "16",
+        "31"
+      ],
+      "corretta": 1,
+      "errori": [
+        "E1",
+        null,
+        "E4",
+        "E3"
+      ],
+      "spiegazione": "Con t = 2 ogni nodo può avere almeno 1 chiave e almeno 2 figli: ai livelli 0, 1, 2, 3 il numero minimo di chiavi è 1 + 2 + 4 + 8 = 15 = 2·2³ − 1."
+    },
+    {
+      "id": "L16-T03-04",
+      "tipo": "L16-T03",
+      "formato": "multipla",
+      "difficolta": 3,
+      "testo": "Un B-albero di grado minimo t = 2 contiene esattamente n = 30 chiavi. Qual è la MASSIMA altezza h che può avere (con radice a profondità 0)?",
+      "codice": null,
+      "albero": null,
+      "opzioni": [
+        "2",
+        "3",
+        "4",
+        "5"
+      ],
+      "corretta": 1,
+      "errori": [
+        "E4",
+        null,
+        "E3",
+        "E2"
+      ],
+      "spiegazione": "Per avere altezza h = 4 servirebbero almeno 2·2⁴ − 1 = 31 chiavi, ma ne abbiamo solo 30. Per h = 3 bastano 2·2³ − 1 = 15 ≤ 30 chiavi, quindi l'altezza massima possibile è h = 3."
+    },
+    {
+      "id": "L16-T03-05",
+      "tipo": "L16-T03",
+      "formato": "multipla",
+      "difficolta": 3,
+      "testo": "Un B-albero di grado minimo t = 5 contiene n = 200 chiavi. Qual è la MASSIMA altezza h che può raggiungere (radice a profondità 0)?",
+      "codice": null,
+      "albero": null,
+      "opzioni": [
+        "1",
+        "2",
+        "3",
+        "4"
+      ],
+      "corretta": 1,
+      "errori": [
+        "E4",
+        null,
+        "E3",
+        "E2"
+      ],
+      "spiegazione": "Dalla formula h ≤ log₅((200 + 1) / 2) = log₅(100.5): poiché 5² = 25 ≤ 100.5 < 125 = 5³, l'altezza massima è h = 2 (per h = 3 servirebbero almeno 2·5³ − 1 = 249 chiavi)."
+    },
+    {
+      "id": "L16-T03-06",
+      "tipo": "L16-T03",
+      "formato": "multipla",
+      "difficolta": 2,
+      "testo": "Qual è il numero MASSIMO di chiavi in un B-albero di grado minimo t = 3 e altezza h = 1 (radice + un livello di foglie)?",
+      "codice": null,
+      "albero": null,
+      "opzioni": [
+        "35",
+        "30",
+        "17",
+        "25"
+      ],
+      "corretta": 0,
+      "errori": [
+        null,
+        "E4",
+        "E1",
+        "E4"
+      ],
+      "spiegazione": "La radice contiene al più 2t − 1 = 5 chiavi (avendo 6 foglie figlie), ciascuna delle quali contiene al più 5 chiavi: in totale 5 + 6·5 = 35 chiavi, ovvero (2t)^(h+1) − 1 = 6² − 1."
+    },
+    {
+      "id": "L16-T04-01",
+      "tipo": "L16-T04",
+      "formato": "multipla",
+      "difficolta": 2,
+      "testo": "Si vuole rappresentare un B-albero di grado minimo t = 3 con radice [30] e due foglie figlie [10, 20] e [40]. Tale struttura è un B-albero valido per t = 3?",
+      "codice": null,
+      "albero": null,
+      "opzioni": [
+        "Sì, tutte le proprietà sono rispettate",
+        "No, perché la radice contiene meno di t − 1 chiavi",
+        "No, perché la foglia destra [40] contiene 1 sola chiave, meno del minimo t − 1 = 2",
+        "No, perché 40 dovrebbe trovarsi nella radice"
+      ],
+      "corretta": 2,
+      "errori": [
+        "E1",
+        "E4",
+        null,
+        "E4"
+      ],
+      "spiegazione": "Con t = 3 ogni nodo diverso dalla radice deve contenere almeno t − 1 = 2 chiavi: la foglia [40] ne ha solo 1, quindi viola il minimo (mentre la radice [30] può avere 1 chiave)."
+    },
+    {
+      "id": "L16-T04-02",
+      "tipo": "L16-T04",
+      "formato": "multipla",
+      "difficolta": 2,
+      "testo": "Consideriamo per t = 2 il seguente albero: radice [25, 50] con tre foglie figlie F₀ = [10, 18], F₁ = [30, 52], F₂ = [60, 75]. Quale proprietà dei B-alberi è violata?",
+      "codice": null,
+      "albero": null,
+      "opzioni": [
+        "La proprietà di ricerca: 52 > 50 ma si trova nel figlio centrale F₁ anziché in F₂",
+        "La capacità minima dei nodi: la radice ha solo 2 chiavi",
+        "Il numero di figli della radice non è k + 1",
+        "Le foglie non si trovano alla stessa profondità"
+      ],
+      "corretta": 0,
+      "errori": [
+        null,
+        "E4",
+        "E3",
+        "E2"
+      ],
+      "spiegazione": "Tutte le chiavi del figlio centrale F₁ di [25, 50] devono essere comprese tra 25 e 50: 52 supera 50 e dovrebbe stare nel figlio destro F₂."
+    },
+    {
+      "id": "L16-T04-03",
+      "tipo": "L16-T04",
+      "formato": "multipla",
+      "difficolta": 2,
+      "testo": "Consideriamo per t = 2 l'albero con radice [20], figlio sinistro foglia [10] (a profondità 1) e figlio destro interno [40] avente due foglie [30] e [50] (a profondità 2). Perché NON è un B-albero valido?",
+      "codice": null,
+      "albero": null,
+      "opzioni": [
+        "Perché un nodo non può avere una sola chiave",
+        "Perché le foglie non si trovano tutte alla stessa profondità",
+        "Perché il nodo [40] dovrebbe avere 3 figli",
+        "Perché 10, 20, 30, 40, 50 non rispettano l'ordine di ricerca"
+      ],
+      "corretta": 1,
+      "errori": [
+        "E4",
+        null,
+        "E3",
+        "E1"
+      ],
+      "spiegazione": "Le capacità per t = 2 e l'ordinamento sono rispettati, ma la foglia [10] è a profondità 1 mentre le foglie [30] e [50] sono a profondità 2, violando l'invariante di profondità uniforme."
+    },
+    {
+      "id": "L16-T04-04",
+      "tipo": "L16-T04",
+      "formato": "multipla",
+      "difficolta": 2,
+      "testo": "Per t = 2, un albero ha la radice interna [15, 45] e soltanto due foglie figlie F₀ = [5, 10] e F₁ = [50, 60]. Che cosa non va?",
+      "codice": null,
+      "albero": null,
+      "opzioni": [
+        "Le foglie hanno troppe chiavi per t = 2",
+        "La radice interna ha 2 chiavi ma soltanto 2 figli invece di 3",
+        "15 e 45 non possono stare nello stesso nodo",
+        "Nulla, l'albero è un B-albero valido"
+      ],
+      "corretta": 1,
+      "errori": [
+        "E4",
+        null,
+        "E4",
+        "E3"
+      ],
+      "spiegazione": "Un nodo interno con k chiavi deve avere esattamente k + 1 figli: con k = 2 chiavi nella radice servono 3 figli (manca il sottoalbero intermedio con chiavi tra 15 e 45)."
+    },
+    {
+      "id": "L16-T04-05",
+      "tipo": "L16-T04",
+      "formato": "multipla",
+      "difficolta": 2,
+      "testo": "Per grado minimo t = 3, abbiamo radice [40] con due foglie F₀ = [10, 15, 20, 25, 30, 35] e F₁ = [50, 60]. Quale violazione è presente?",
+      "codice": null,
+      "albero": null,
+      "opzioni": [
+        "F₀ contiene 6 chiavi, superando il massimo 2t − 1 = 5",
+        "F₁ contiene 2 chiavi ma per t = 3 il minimo è 3",
+        "La radice [40] contiene meno di 2 chiavi",
+        "Nessuna violazione: 2t = 6 è la capacità massima di un nodo"
+      ],
+      "corretta": 0,
+      "errori": [
+        null,
+        "E4",
+        "E4",
+        "E4"
+      ],
+      "spiegazione": "Con t = 3 il numero massimo di chiavi per nodo è 2t − 1 = 5 (2t = 6 è il massimo numero di figli). F₀ ha 6 chiavi ed è quindi in overflow."
+    },
+    {
+      "id": "L16-T04-06",
+      "tipo": "L16-T04",
+      "formato": "multipla",
+      "difficolta": 2,
+      "testo": "Quale dei seguenti alberi è un B-albero VALIDO di grado minimo t = 2?",
+      "codice": null,
+      "albero": null,
+      "opzioni": [
+        "Radice [30, 70] con foglie [10, 20], [40, 55], [80, 90, 95]",
+        "Radice [30, 70] con foglie [10, 35], [40, 55], [80, 90]",
+        "Radice [30] con foglie [10, 20, 40], [50, 60]",
+        "Radice [30, 70] con foglie [10, 20], [40, 55], [80, 90, 95, 99]"
+      ],
+      "corretta": 0,
+      "errori": [
+        null,
+        "E1",
+        "E1",
+        "E4"
+      ],
+      "spiegazione": "Nel primo albero ogni nodo ha da 1 a 3 chiavi, la radice ha 2 chiavi e 3 figli foglia alla stessa profondità 1, e tutti gli intervalli (< 30, tra 30 e 70, > 70) sono rispettati."
+    },
+    {
+      "id": "L16-T05-01",
+      "tipo": "L16-T05",
+      "formato": "multipla",
+      "difficolta": 2,
+      "testo": "In un B-albero con radice [30, 70] e foglie F₀ = [10, 20], F₁ = [40, 50, 60], F₂ = [80, 90], quale sequenza di chiavi viene confrontata durante la ricerca lineare di k = 50?",
+      "codice": null,
+      "albero": null,
+      "opzioni": [
+        "30, 70, 40, 50",
+        "30, 40, 50",
+        "30, 70, 60, 50",
+        "30, 10, 20, 40, 50"
+      ],
+      "corretta": 0,
+      "errori": [
+        null,
+        "E4",
+        "E1",
+        "E4"
+      ],
+      "spiegazione": "Nella radice si confronta 50 > 30 poi 50 < 70, scegliendo figli[1] = F₁; in F₁ la scansione lineare da sinistra confronta 40 < 50 e poi trova 50 == 50."
+    },
+    {
+      "id": "L16-T05-02",
+      "tipo": "L16-T05",
+      "formato": "multipla",
+      "difficolta": 2,
+      "testo": "Nello stesso B-albero con radice [30, 70] e foglie F₀ = [10, 20], F₁ = [40, 50, 60], F₂ = [80, 90], cosa accade cercando la chiave k = 55?",
+      "codice": null,
+      "albero": null,
+      "opzioni": [
+        "Si arresta subito nella radice restituendo False perché 55 è compreso fra 30 e 70",
+        "Visita la radice [30, 70], scende in F₁ = [40, 50, 60], verifica che è una foglia senza 55 e restituisce False",
+        "Visita tutte e tre le foglie F₀, F₁, F₂ prima di restituire False",
+        "Scende in F₂ = [80, 90] e restituisce False"
+      ],
+      "corretta": 1,
+      "errori": [
+        "E2",
+        null,
+        "E3",
+        "E1"
+      ],
+      "spiegazione": "La discesa dalla radice segue il puntatore tra 30 e 70, raggiungendo F₁ = [40, 50, 60]; essendo F₁ una foglia che non contiene 55, l'algoritmo restituisce False."
+    },
+    {
+      "id": "L16-T05-03",
+      "tipo": "L16-T05",
+      "formato": "multipla",
+      "difficolta": 2,
+      "testo": "Un B-albero a 3 livelli ha radice [50]; figli di livello 1: A = [20] (foglie [5, 10], [30, 40]) e B = [80, 100] (foglie [60, 70], [90], [110, 120]). Cercando 90, quali nodi vengono letti?",
+      "codice": null,
+      "albero": null,
+      "opzioni": [
+        "[50] → [80, 100] → [90]",
+        "[50] → [20] → [90]",
+        "[50] → [80, 100] → [60, 70] → [90]",
+        "[50] → [80, 100] → [110, 120]"
+      ],
+      "corretta": 0,
+      "errori": [
+        null,
+        "E4",
+        "E3",
+        "E1"
+      ],
+      "spiegazione": "90 > 50 quindi si scende a destra in B = [80, 100]; poiché 80 < 90 < 100 si scende nel figlio centrale [90] leggendo esattamente 3 nodi."
+    },
+    {
+      "id": "L16-T05-04",
+      "tipo": "L16-T05",
+      "formato": "multipla",
+      "difficolta": 3,
+      "testo": "In un B-albero di grado minimo t = 100 contenente n = 1 000 000 di chiavi, al più quanti nodi (blocchi su disco) è necessario leggere nel caso peggiore per una ricerca?",
+      "codice": null,
+      "albero": null,
+      "opzioni": [
+        "Al più 3 nodi",
+        "Circa 20 nodi",
+        "Circa 100 nodi",
+        "Al più 2 nodi"
+      ],
+      "corretta": 0,
+      "errori": [
+        null,
+        "E4",
+        "E3",
+        "E4"
+      ],
+      "spiegazione": "Un B-albero di altezza h = 3 con t = 100 avrebbe almeno 2·100³ − 1 = 1 999 999 chiavi (> 10⁶), quindi h ≤ 2. Poiché i nodi visitati lungo un cammino sono al più h + 1, bastano al più 3 letture di blocco!"
+    },
+    {
+      "id": "L16-T05-05",
+      "tipo": "L16-T05",
+      "formato": "multipla",
+      "difficolta": 2,
+      "testo": "Durante la ricerca in un B-albero, quanti nodi vengono visitati rispetto a quante chiavi vengono esaminate dentro i nodi?",
+      "codice": null,
+      "albero": null,
+      "opzioni": [
+        "O(t log_t n) nodi letti e O(log_t n) confronti CPU",
+        "O(log_t n) nodi letti (accessi I/O) e O(t log_t n) tempo CPU con scansione lineare nel nodo",
+        "O(log₂ n) nodi letti e O(log₂ n) tempo CPU sempre",
+        "O(n / t) nodi letti e O(n) tempo CPU"
+      ],
+      "corretta": 1,
+      "errori": [
+        "E4",
+        null,
+        "E4",
+        "E3"
+      ],
+      "spiegazione": "Si attraversa un solo cammino di al più h + 1 ∈ O(log_t n) nodi (blocchi); in ogni nodo la scansione lineare confronta al più 2t − 1 = O(t) chiavi, per un costo CPU di O(t log_t n)."
+    },
+    {
+      "id": "L16-T05-06",
+      "tipo": "L16-T05",
+      "formato": "multipla",
+      "difficolta": 2,
+      "testo": "Un nodo radice ha chiavi [15, 45, 75] e figli F₀, F₁, F₂, F₃ (indicizzati 0, 1, 2, 3). Cercando la chiave k = 48, in quale figlio scende la ricerca?",
+      "codice": null,
+      "albero": null,
+      "opzioni": [
+        "F₀ (indice 0)",
+        "F₁ (indice 1)",
+        "F₂ (indice 2)",
+        "F₃ (indice 3)"
+      ],
+      "corretta": 2,
+      "errori": [
+        "E4",
+        "E1",
+        null,
+        "E1"
+      ],
+      "spiegazione": "Il primo indice i tale che 48 ≤ chiavi[i] è i = 2 (poiché 15 < 48, 45 < 48, ma 48 ≤ 75): si scende quindi in figli[2] = F₂."
+    },
+    {
+      "id": "L16-T06-01",
+      "tipo": "L16-T06",
+      "formato": "multipla",
+      "difficolta": 2,
+      "testo": "Quando aumenta l'altezza di un B-albero durante un'operazione di inserimento?",
+      "codice": null,
+      "albero": null,
+      "opzioni": [
+        "Ogni volta che una qualsiasi foglia viene divisa (split)",
+        "Esclusivamente quando lo split interessa la radice dell'albero",
+        "Quando almeno metà delle foglie raggiunge 2t − 1 chiavi",
+        "Ad ogni inserimento che non trova spazio nella prima foglia"
+      ],
+      "corretta": 1,
+      "errori": [
+        "E3",
+        null,
+        "E4",
+        "E1"
+      ],
+      "spiegazione": "Uno split di una foglia o di un nodo interno promuove una chiave verso il padre senza aumentare la profondità; l'albero cresce di 1 livello solo quando anche la radice va in split creando una nuova radice sopra di essa."
+    },
+    {
+      "id": "L16-T06-02",
+      "tipo": "L16-T06",
+      "formato": "multipla",
+      "difficolta": 3,
+      "testo": "In un B-albero con t = 2 (massimo 3 chiavi per nodo), una foglia contenente [20, 40, 60] riceve 50 raggiungendo 2t = 4 chiavi [20, 40, 50, 60]. Applicando la regola dello split con promozione dell'elemento di indice 0-based t − 1 = 1, cosa sale nel padre e come si dividono le chiavi?",
+      "codice": null,
+      "albero": null,
+      "opzioni": [
+        "Sale 40 nel padre; i due nodi figli diventano [20] e [50, 60]",
+        "Sale 50 nel padre; i due nodi figli diventano [20, 40] e [60]",
+        "Sale 40 nel padre; i due nodi figli diventano [20, 40] e [50, 60]",
+        "50 viene inserito come nuovo figlio sotto [20, 40, 60]"
+      ],
+      "corretta": 0,
+      "errori": [
+        null,
+        "E4",
+        "E4",
+        "E1"
+      ],
+      "spiegazione": "La chiave in posizione t (indice t − 1 = 1) di [20, 40, 50, 60] è 40: essa sale al genitore, la prima chiave [20] resta nel nodo sinistro e le ultime t = 2 chiavi [50, 60] formano il nuovo fratello destro."
+    },
+    {
+      "id": "L16-T06-03",
+      "tipo": "L16-T06",
+      "formato": "multipla",
+      "difficolta": 3,
+      "testo": "Sia dato un B-albero con t = 2 composto dalla sola radice foglia [12, 24, 36]. Applicando lo split preventivo sul nodo pieno prima di inserire 30, quale sarà la configurazione finale?",
+      "codice": null,
+      "albero": null,
+      "opzioni": [
+        "Radice [24] con due foglie [12] e [30, 36]",
+        "Radice [24] con due foglie [12, 30] e [36]",
+        "Radice [30] con due foglie [12, 24] e [36]",
+        "Radice [12, 24, 30, 36] con altezza ancora 0"
+      ],
+      "corretta": 0,
+      "errori": [
+        null,
+        "E4",
+        "E4",
+        "E1"
+      ],
+      "spiegazione": "Lo split preventivo della radice piena [12, 24, 36] promuove la mediana 24 a nuova radice con figli [12] e [36]. Quindi 30 viene inserito nel figlio destro [36] formando [30, 36]."
+    },
+    {
+      "id": "L16-T06-04",
+      "tipo": "L16-T06",
+      "formato": "multipla",
+      "difficolta": 3,
+      "testo": "In un B-albero con t = 3 (max 5 chiavi per nodo), un nodo interno raggiunge l'overflow a 2t = 6 chiavi (e 7 figli). Seguendo la regola di promuovere la chiave di indice t − 1 = 2, quante chiavi e quanti figli restano nel nodo originale e quanti vanno nel nuovo nodo destro?",
+      "codice": null,
+      "albero": null,
+      "opzioni": [
+        "Sinistro: 2 chiavi e 3 figli; Destro: 3 chiavi e 4 figli",
+        "Sinistro: 3 chiavi e 3 figli; Destro: 2 chiavi e 4 figli",
+        "Sinistro: 3 chiavi e 4 figli; Destro: 3 chiavi e 4 figli",
+        "Sinistro: 2 chiavi e 2 figli; Destro: 3 chiavi e 3 figli"
+      ],
+      "corretta": 0,
+      "errori": [
+        null,
+        "E4",
+        "E4",
+        "E1"
+      ],
+      "spiegazione": "Promossa la chiave di indice t − 1 = 2, al nodo sinistro restano le prime t − 1 = 2 chiavi (quindi 3 figli) e al nuovo nodo destro vanno le ultime t = 3 chiavi (quindi 4 figli): 2 + 3 = 5 chiavi rimaste e 3 + 4 = 7 figli."
+    },
+    {
+      "id": "L16-T06-05",
+      "tipo": "L16-T06",
+      "formato": "multipla",
+      "difficolta": 2,
+      "testo": "In un B-albero di altezza h e grado minimo t, qual è il numero MASSIMO di operazioni di split che un singolo inserimento può causare?",
+      "codice": null,
+      "albero": null,
+      "opzioni": [
+        "Al più 1",
+        "Al più h + 1 (uno per ogni livello lungo il cammino fino alla radice)",
+        "Al più O(n / t)",
+        "Al più 2t"
+      ],
+      "corretta": 1,
+      "errori": [
+        "E2",
+        null,
+        "E4",
+        "E4"
+      ],
+      "spiegazione": "Nel caso peggiore tutti i nodi lungo il cammino dalla foglia alla radice (h + 1 nodi in totale) sono pieni e vanno in split propagando la chiave promossa livello dopo livello fino alla radice."
+    },
+    {
+      "id": "L16-T06-06",
+      "tipo": "L16-T06",
+      "formato": "multipla",
+      "difficolta": 2,
+      "testo": "Qual è il vantaggio dell'inserimento preventivo (top-down) in cui si splitta ogni nodo pieno (2t − 1 chiavi) incontrato durante la discesa?",
+      "codice": null,
+      "albero": null,
+      "opzioni": [
+        "Evita di dover risalire verso la radice con una propagazione di split, completando l'inserimento in una sola discesa",
+        "Evita sempre lo split della radice mantenendo l'altezza costante",
+        "Riduce l'altezza del B-albero da O(log_t n) a O(1)",
+        "Permette ai nodi foglia di contenere temporaneamente 2t chiavi anche a fine operazione"
+      ],
+      "corretta": 0,
+      "errori": [
+        null,
+        "E3",
+        "E4",
+        "E4"
+      ],
+      "spiegazione": "Splittando ogni nodo pieno mentre si scende, il genitore del nodo corrente ha sempre meno di 2t − 1 chiavi e può quindi accogliere una promozione senza mai dover propagare uno split all'indietro."
+    },
+    {
+      "id": "L16-T07-01",
+      "tipo": "L16-T07",
+      "formato": "multipla",
+      "difficolta": 2,
+      "testo": "In un B-albero con t = 2, abbiamo radice [40, 80] con foglie F₀ = [10, 25], F₁ = [50], F₂ = [90, 95]. Se cancelliamo la chiave 10 da F₀, quale azione va eseguita?",
+      "codice": null,
+      "albero": null,
+      "opzioni": [
+        "Prestito da F₁ attraverso la radice",
+        "Fusione di F₀ e F₁ scendendo 40",
+        "Rimozione diretta di 10: F₀ diventa [25] che ha 1 ≥ t − 1 chiave",
+        "Sostituzione di 10 con il predecessore nella radice"
+      ],
+      "corretta": 2,
+      "errori": [
+        "E3",
+        "E2",
+        null,
+        "E4"
+      ],
+      "spiegazione": "Con t = 2 il minimo di chiavi in una foglia è t − 1 = 1. Rimuovendo 10 da [10, 25], F₀ conserva ancora 1 chiave ([25]), perciò nessun riequilibrio è necessario."
+    },
+    {
+      "id": "L16-T07-02",
+      "tipo": "L16-T07",
+      "formato": "multipla",
+      "difficolta": 3,
+      "testo": "In un B-albero con t = 2 abbiamo radice [35, 70] e foglie F₀ = [20], F₁ = [45, 55, 60], F₂ = [85]. Vogliamo cancellare 20 da F₀ (che andrebbe sotto t − 1 = 1 chiave). Quale configurazione risulta dopo il riequilibrio?",
+      "codice": null,
+      "albero": null,
+      "opzioni": [
+        "Prestito da F₁: la radice diventa [45, 70], F₀ diventa [35] e F₁ diventa [55, 60]",
+        "Prestito diretto da F₁: la radice resta [35, 70], F₀ diventa [45] e F₁ diventa [55, 60]",
+        "Fusione di F₀ e F₁: la radice diventa [70] e le foglie diventano [35, 45, 55, 60] e [85]",
+        "Fusione di F₀ e F₂ riducendo l'altezza"
+      ],
+      "corretta": 0,
+      "errori": [
+        null,
+        "E1",
+        "E3",
+        "E2"
+      ],
+      "spiegazione": "F₁ ha 3 > t − 1 = 1 chiavi, quindi può prestare tramite la radice: la chiave separatrice 35 scende in F₀ ([35]) e la minima di F₁ (45) sale nella radice al posto di 35."
+    },
+    {
+      "id": "L16-T07-03",
+      "tipo": "L16-T07",
+      "formato": "multipla",
+      "difficolta": 3,
+      "testo": "In un B-albero con t = 2 abbiamo radice [35, 70] e foglie F₀ = [20], F₁ = [50], F₂ = [85]. Cancellando 20 da F₀, né F₀ né F₁ hanno abbastanza chiavi per un prestito: qual è il risultato della fusione?",
+      "codice": null,
+      "albero": null,
+      "opzioni": [
+        "La radice diventa [70] e le foglie diventano [35, 50] e [85]",
+        "La radice diventa [50, 70] e le foglie diventano [35] e [85]",
+        "La radice diventa [35] e le foglie diventano [50] e [70, 85]",
+        "L'albero perde un livello diventando la sola foglia [35, 50, 70, 85]"
+      ],
+      "corretta": 0,
+      "errori": [
+        null,
+        "E3",
+        "E2",
+        "E4"
+      ],
+      "spiegazione": "Si fondono F₀ (svuotata), la chiave separatrice 35 del padre e il fratello F₁ ([50]) nella foglia [35, 50]; la radice perde 35 diventando [70] e conserva ancora 1 ≥ 1 chiave, quindi l'altezza resta 1."
+    },
+    {
+      "id": "L16-T07-04",
+      "tipo": "L16-T07",
+      "formato": "multipla",
+      "difficolta": 3,
+      "testo": "In un B-albero con t = 2 abbiamo radice [40] con due foglie F₀ = [20] e F₁ = [60]. Cancellando 20, che cosa succede?",
+      "codice": null,
+      "albero": null,
+      "opzioni": [
+        "Si fa un prestito da F₁ portando [40] in F₀",
+        "Si fondono F₀, 40 e F₁ in [40, 60]; la radice resta vuota e viene eliminata, riducendo l'altezza dell'albero a 0",
+        "La radice resta [ ] con un unico figlio [40, 60]",
+        "La cancellazione di 20 fallisce perché non ci sono abbastanza chiavi"
+      ],
+      "corretta": 1,
+      "errori": [
+        "E3",
+        null,
+        "E2",
+        "E4"
+      ],
+      "spiegazione": "F₁ ha solo t − 1 = 1 chiave e non può prestare, quindi F₀, la radice 40 e F₁ si fondono nella nuova foglia [40, 60]. Svuotatasi la vecchia radice, [40, 60] ne prende il posto riducendo l'altezza di 1."
+    },
+    {
+      "id": "L16-T07-05",
+      "tipo": "L16-T07",
+      "formato": "multipla",
+      "difficolta": 2,
+      "testo": "Come ci si comporta nella cancellazione di una chiave k che si trova in un nodo INTERNO di un B-albero?",
+      "codice": null,
+      "albero": null,
+      "opzioni": [
+        "Si elimina direttamente k e si uniscono i puntatori adiacenti anche se hanno figli",
+        "La si sostituisce con il predecessore (massimo nel figlio sinistro) o con il successore (minimo nel figlio destro) e si prosegue la cancellazione verso la foglia",
+        "Si promuove sempre una chiave dal fratello sinistro del nodo interno",
+        "Si converte l'intero sottoalbero in una lista ordinata e si ricostruisce il B-albero"
+      ],
+      "corretta": 1,
+      "errori": [
+        "E4",
+        null,
+        "E1",
+        "E4"
+      ],
+      "spiegazione": "Come negli ABR, sostituire k con il predecessore o con il successore (che risiedono sempre in una foglia se si scende fino al fondo) preserva la proprietà di ricerca e riconduce al caso base della cancellazione in foglia."
+    },
+    {
+      "id": "L16-T07-06",
+      "tipo": "L16-T07",
+      "formato": "multipla",
+      "difficolta": 2,
+      "testo": "Durante la fusione di due nodi aventi t − 1 e t − 2 chiavi attorno a una chiave separatrice del padre, quante chiavi conterrà il nodo fuso risultante?",
+      "codice": null,
+      "albero": null,
+      "opzioni": [
+        "t − 1",
+        "2t − 2",
+        "2t",
+        "2t − 1"
+      ],
+      "corretta": 1,
+      "errori": [
+        "E4",
+        null,
+        "E4",
+        "E2"
+      ],
+      "spiegazione": "Sommando t − 2 chiavi del nodo in underflow, 1 chiave che scende dal padre e t − 1 chiavi del fratello si ottengono (t − 2) + 1 + (t − 1) = 2t − 2 chiavi, ben entro il limite massimo 2t − 1."
+    },
+    {
+      "id": "L16-T08-01",
+      "tipo": "L16-T08",
+      "formato": "multipla",
+      "difficolta": 2,
+      "testo": "In un B-albero di grado minimo t con n chiavi, quale procedura permette di calcolare l'ALTEZZA dell'albero nella complessità migliore possibile?",
+      "codice": null,
+      "albero": null,
+      "opzioni": [
+        "Visitare tutti i nodi contando l'altezza massima in O(n / t)",
+        "Scendere sempre lungo il primo figlio (figli[0]) fino a raggiungere una foglia in tempo O(log_t n)",
+        "Contare le chiavi della sola radice in Θ(1)",
+        "Eseguire una visita per livelli (BFS) con una deque in O(n)"
+      ],
+      "corretta": 1,
+      "errori": [
+        "E2",
+        null,
+        "E4",
+        "E1"
+      ],
+      "spiegazione": "Poiché tutte le foglie hanno esattamente la stessa profondità h, non serve esplorare tutto l'albero: basta seguire un solo cammino fino a una foglia in O(h) = O(log_t n)."
+    },
+    {
+      "id": "L16-T08-02",
+      "tipo": "L16-T08",
+      "formato": "multipla",
+      "difficolta": 2,
+      "testo": "Qual è il costo migliore ottenibile per contare il numero TOTALE di chiavi memorizzate in un B-albero di grado minimo t avente n chiavi, assumendo len(nodo.chiavi) in Θ(1)?",
+      "codice": null,
+      "albero": null,
+      "opzioni": [
+        "O(log_t n)",
+        "O(n / t)",
+        "Θ(n · t)",
+        "O(n log_t n)"
+      ],
+      "corretta": 1,
+      "errori": [
+        "E1",
+        null,
+        "E4",
+        "E4"
+      ],
+      "spiegazione": "Ogni nodo diverso dalla radice ha almeno t − 1 chiavi, quindi l'albero ha al più N = O(n / t) nodi. Leggendo len(nodo.chiavi) in O(1) in ciascuno degli N nodi, il costo totale è Θ(N) = O(n / t)."
+    },
+    {
+      "id": "L16-T08-03",
+      "tipo": "L16-T08",
+      "formato": "multipla",
+      "difficolta": 2,
+      "testo": "Qual è la complessità CPU nel caso peggiore dell'inserimento e della cancellazione in un B-albero con n chiavi e grado minimo t (con scansione lineare nei nodi)?",
+      "codice": null,
+      "albero": null,
+      "opzioni": [
+        "O(n / t)",
+        "O(t · log_t n)",
+        "O(t² · log_2 n)",
+        "O(n log_t n)"
+      ],
+      "corretta": 1,
+      "errori": [
+        "E2",
+        null,
+        "E4",
+        "E1"
+      ],
+      "spiegazione": "Sia la discesa che eventuali split/prestiti/fusioni toccano al più O(log_t n) livelli, e in ciascun nodo ogni manipolazione sugli array di chiavi e figli (lunghi al più 2t) costa O(t): totale O(t · log_t n)."
+    },
+    {
+      "id": "L16-T08-04",
+      "tipo": "L16-T08",
+      "formato": "multipla",
+      "difficolta": 2,
+      "testo": "Se all'interno di ciascun nodo di un B-albero con n chiavi e grado minimo t si esegue la ricerca della posizione di k con RICERCA BINARIA anziché scansione lineare, qual è il costo CPU di una ricerca?",
+      "codice": null,
+      "albero": null,
+      "opzioni": [
+        "O(log₂ t · log_t n) = O(log₂ n)",
+        "O(t · log₂ n)",
+        "O(1)",
+        "O(n / t)"
+      ],
+      "corretta": 0,
+      "errori": [
+        null,
+        "E3",
+        "E4",
+        "E2"
+      ],
+      "spiegazione": "Per ciascuno dei O(log_t n) nodi visitati, la ricerca binaria su al più 2t − 1 chiavi costa O(log₂ t): per la formula del cambio di base, log₂ t · log_t n = log₂ n, quindi O(log₂ n) CPU mantenendo O(log_t n) accessi a disco!"
+    },
+    {
+      "id": "L16-T08-05",
+      "tipo": "L16-T08",
+      "formato": "multipla",
+      "difficolta": 2,
+      "testo": "Quanto costa verificare se ogni nodo di un B-albero rispetta che le sue chiavi siano ordinate e che il numero di chiavi sia compreso tra t − 1 e 2t − 1?",
+      "codice": null,
+      "albero": null,
+      "opzioni": [
+        "O(log_t n)",
+        "O(n) (bisogna controllare tutte le chiavi di tutti i nodi)",
+        "O(n log n)",
+        "O(t)"
+      ],
+      "corretta": 1,
+      "errori": [
+        "E1",
+        null,
+        "E4",
+        "E4"
+      ],
+      "spiegazione": "Per verificare che le chiavi dentro ogni nodo siano effettivamente ordinate occorre ispezionare ciascuna delle n chiavi dell'albero almeno una volta, per un costo lineare O(n)."
+    },
+    {
+      "id": "L16-T08-06",
+      "tipo": "L16-T08",
+      "formato": "multipla",
+      "difficolta": 2,
+      "testo": "Qual è il costo ottimo per trovare la chiave MINIMA o MASSIMA in un B-albero non vuoto di n chiavi e grado minimo t?",
+      "codice": null,
+      "albero": null,
+      "opzioni": [
+        "O(1) perché sta sempre nella radice",
+        "O(n / t) visitando tutte le foglie",
+        "O(log_t n) sia in I/O che in CPU scendendo sempre sul primo (o ultimo) figlio e leggendo chiavi[0] (o chiavi[-1]) nella foglia",
+        "O(t · log_t n) perché occorre scansionare ogni chiave di ogni nodo visitato"
+      ],
+      "corretta": 2,
+      "errori": [
+        "E4",
+        "E2",
+        null,
+        "E3"
+      ],
+      "spiegazione": "Il minimo globale sta in fondo al ramo tutto a sinistra: scendendo sempre su figli[0] in O(1) per livello fino alla foglia, si trova nodo.chiavi[0] in O(log_t n) senza scansionare tutte le chiavi dei nodi!"
+    },
+    {
+      "id": "L16-T09-01",
+      "tipo": "L16-T09",
+      "formato": "multipla",
+      "difficolta": 2,
+      "testo": "Devi progettare un indice su disco per 10⁸ record che supporti frequentemente sia ricerche puntuali sia estrazioni ordinate nell'intervallo [a, b]. Quale struttura è più adatta?",
+      "codice": null,
+      "albero": null,
+      "opzioni": [
+        "Tabella hash con liste di trabocco",
+        "B-albero con t dimensionato sulla dimensione della pagina disco",
+        "Albero AVL in cui ogni nodo è allocato separatamente su disco",
+        "Lista concatenata semplice"
+      ],
+      "corretta": 1,
+      "errori": [
+        "E1",
+        null,
+        "E2",
+        "E3"
+      ],
+      "spiegazione": "Un B-albero minimizza le letture I/O (O(log_t n) blocchi) e mantiene le chiavi ordinate per estrarre efficacemente intervalli [a, b], mentre le tabelle hash non supportano ricerche d'intervallo e un AVL su disco causerebbe troppi accessi sparsi."
+    },
+    {
+      "id": "L16-T09-02",
+      "tipo": "L16-T09",
+      "formato": "multipla",
+      "difficolta": 2,
+      "testo": "In cosa differiscono strutturalmente un B-albero e un albero AVL quando crescono i dati in memoria secondaria?",
+      "codice": null,
+      "albero": null,
+      "opzioni": [
+        "L'AVL ha altezza Θ(log₂ n) con 1 chiave per nodo, mentre il B-albero ha altezza O(log_t n) con fino a 2t − 1 chiavi raggruppate nello stesso blocco",
+        "Il B-albero non può contenere più di 2 chiavi per foglia",
+        "L'AVL non garantisce altezza O(log n) nel caso peggiore mentre il B-albero sì",
+        "Nel B-albero la cancellazione può lasciare foglie a profondità diverse"
+      ],
+      "corretta": 0,
+      "errori": [
+        null,
+        "E3",
+        "E2",
+        "E3"
+      ],
+      "spiegazione": "Entrambi garantiscono tempo logaritmico, ma l'AVL ha grado massimo 2 (una chiave per nodo ⇒ ~log₂ n accessi) mentre il B-albero raggruppa blocchi fino a 2t − 1 chiavi ottenendo base logaritmica t."
+    },
+    {
+      "id": "L16-T09-03",
+      "tipo": "L16-T09",
+      "formato": "multipla",
+      "difficolta": 2,
+      "testo": "Quando invece conviene preferire un dizionario basato su tabella hash in RAM rispetto a un B-albero?",
+      "codice": null,
+      "albero": null,
+      "opzioni": [
+        "Quando l'intero indice entra in memoria centrale e servono solo ricerche esatte (cerca/inserisci/cancella per chiave) senza ordinamenti o query per intervallo",
+        "Quando servono frequenti visite in-order di tutte le chiavi ordinate",
+        "Quando i dati superano di gran lunga la RAM e risiedono su disco magnetico",
+        "Quando occorre trovare rapidamente il predecessore e il successore di ogni chiave"
+      ],
+      "corretta": 0,
+      "errori": [
+        null,
+        "E1",
+        "E2",
+        "E1"
+      ],
+      "spiegazione": "Per lookup esatti in memoria centrale una tabella hash ben dimensionata offre costo atteso Θ(1); il B-albero prevale su disco e quando occorre preservare l'ordinamento."
+    },
+    {
+      "id": "L16-T10-01",
+      "tipo": "L16-T10",
+      "formato": "aperta",
+      "difficolta": 2,
+      "testo": "Scrivere in Python una funzione ricorsiva altezza_b(r) che, data la radice r di un B-albero (campi chiavi, figli, is_leaf), ne restituisca l'altezza (albero vuoto = −1, sola radice foglia = 0) in tempo O(log_t n), senza variabili globali.",
+      "codice": null,
+      "albero": null,
+      "soluzione": "def altezza_b(r):\n    if r is None:\n        return -1\n    if r.is_leaf:\n        return 0\n    return 1 + altezza_b(r.figli[0])",
+      "controlli": [
+        "Gestione di r is None → −1 e del caso base r.is_leaf → 0",
+        "Una sola chiamata ricorsiva su un singolo figlio (es. r.figli[0]) senza iterare su tutti i figli",
+        "Restituisce 1 + altezza_b(r.figli[0]) sfruttando che tutte le foglie hanno la stessa profondità",
+        "Nessuna variabile globale; complessità O(log_t n)"
+      ],
+      "spiegazione": "Poiché in ogni B-albero tutte le foglie si trovano alla stessa profondità, basta scendere lungo un unico cammino (per esempio sempre su r.figli[0]). Si effettua una sola chiamata per livello: costo O(h) = O(log_t n)."
+    },
+    {
+      "id": "L16-T10-02",
+      "tipo": "L16-T10",
+      "formato": "aperta",
+      "difficolta": 3,
+      "testo": "Scrivere in Python una funzione ricorsiva conta_chiavi_b(r) che, data la radice r di un B-albero (campi chiavi, figli, is_leaf), restituisca il numero totale di chiavi nell'albero in tempo O(n / t), senza variabili globali.",
+      "codice": null,
+      "albero": null,
+      "soluzione": "def conta_chiavi_b(r):\n    if r is None:\n        return 0\n    tot = len(r.chiavi)\n    if not r.is_leaf:\n        for c in r.figli:\n            tot += conta_chiavi_b(c)\n    return tot",
+      "controlli": [
+        "Caso base r is None restituisce 0",
+        "Usa len(r.chiavi) in O(1) anziché contare con un ciclo sulle chiavi (che costerebbe O(n))",
+        "Se not r.is_leaf somma i contributi ricorsivi di ciascun c in r.figli",
+        "Nessuna variabile globale; visita ciascuno degli O(n / t) nodi una volta sola"
+      ],
+      "spiegazione": "Usando len(r.chiavi) in Θ(1) e scorrendo solo i puntatori r.figli, ogni nodo e ogni arco vengono visitati una volta. Poiché ogni nodo non radice ha almeno t − 1 chiavi, il numero di nodi è O(n / t), quindi il tempo totale è O(n / t)."
+    },
+    {
+      "id": "L16-T10-03",
+      "tipo": "L16-T10",
+      "formato": "aperta",
+      "difficolta": 2,
+      "testo": "Scrivere in Python una funzione ricorsiva minimo_b(r) che, data la radice r di un B-albero (campi chiavi, figli, is_leaf), restituisca la chiave più piccola presente nell'albero (None se vuoto) in tempo O(log_t n), senza variabili globali.",
+      "codice": null,
+      "albero": null,
+      "soluzione": "def minimo_b(r):\n    if r is None or len(r.chiavi) == 0:\n        return None\n    if r.is_leaf:\n        return r.chiavi[0]\n    return minimo_b(r.figli[0])",
+      "controlli": [
+        "Gestisce albero vuoto (r is None o len(r.chiavi) == 0) restituendo None",
+        "Caso base r.is_leaf restituisce r.chiavi[0]",
+        "Scende ricorsivamente solo sul figlio sinistro r.figli[0] senza ciclare su chiavi o figli",
+        "Nessuna variabile globale; complessità O(log_t n)"
+      ],
+      "spiegazione": "Tutte le chiavi minori di r.chiavi[0] si trovano nel primo sottoalbero r.figli[0]. Scendendo ricorsivamente su figli[0] fino alla foglia si raggiunge la chiave minima r.chiavi[0] toccando un solo nodo per livello: costo O(log_t n)."
+    }
+  ]
+}

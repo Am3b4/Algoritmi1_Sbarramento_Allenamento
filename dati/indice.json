@@ -120,6 +120,14 @@
       "tipi": 14,
       "alta": 0,
       "aperte": 1
+    },
+    {
+      "lezione": 16,
+      "titolo": "B-Alberi",
+      "file": "tipi_L16_b_alberi.json",
+      "tipi": 10,
+      "alta": 0,
+      "aperte": 1
     }
   ]
 }

@@ -51,7 +51,7 @@ function makeAttempt(
   };
 }
 
-describe('selection engine (catalogo reale 1325 domande)', () => {
+describe('selection engine (catalogo reale 1379 domande)', () => {
   it('simulazione: 14 multiple e 1 aperta, vincoli di copertura e ordine del programma', () => {
     const rand = rng(7);
     const frequenze = { alta: 0, media: 0, bassa: 0 };

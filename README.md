@@ -3,7 +3,7 @@
 [![Build & Deploy](https://github.com/Am3b4/Algoritmi1_Sbarramento_Allenamento/actions/workflows/deploy.yml/badge.svg)](https://github.com/Am3b4/Algoritmi1_Sbarramento_Allenamento/actions/workflows/deploy.yml)
 [![Licenza: MIT + CC BY-SA 4.0](https://img.shields.io/badge/Licenza-MIT%20%2B%20CC%20BY--SA%204.0-1f5fa8.svg)](./LICENSE)
 
-Applicazione web statica (SPA / PWA offline) per prepararsi alla prova scritta di **Algoritmi 1**: simulazioni realistiche dello sbarramento, allenamento mirato su 1325 domande, esercizi scritti della Parte 2 con correzione guidata a 3 livelli, ripasso spaziato degli errori, teoria e statistiche dettagliate.
+Applicazione web statica (SPA / PWA offline) per prepararsi alla prova scritta di **Algoritmi 1**: simulazioni realistiche dello sbarramento, allenamento mirato su 1379 domande, esercizi scritti della Parte 2 con correzione guidata a 3 livelli, ripasso spaziato degli errori, teoria e statistiche dettagliate.
 
 > **Nota**: progetto di studio **non ufficiale**, fatto da studenti e non collegato al corso né ai docenti. Tutti i testi, gli esercizi e gli svolgimenti sono originali e verificati da test automatici; nessun materiale coperto da copyright viene redistribuito.
 
@@ -20,15 +20,15 @@ Applicazione web statica (SPA / PWA offline) per prepararsi alla prova scritta d
 - **Autosalvataggio continuo** della sessione in corso, spiegazioni complete di ogni quesito al termine della prova e **stampa fascicolo PDF (`@media print`)** nero su bianco.
 
 ### 2. Allenamento mirato (`#/allenamento`)
-- **1325 domande di 230 tipi** organizzate sulle **15 lezioni** del corso (`L01`–`L15`).
+- **1379 domande di 240 tipi** organizzate sulle **16 lezioni** del corso (`L01`–`L16`, inclusi B-alberi).
 - Filtri per singola lezione, argomento o tipo di domanda, con selettori *Solo frequenza alta* e *Formato* (`multipla` / `aperta`).
 - Priorità automatica alle varianti mai viste, rendering **SVG degli alberi binari** (notazione parentesizzata) e **array a celle con indici**, più spiegazione immediata dopo ogni risposta.
 - Pulsante **Segnala un errore** sotto la spiegazione per aprire una issue su GitHub precompilata con ID e tipo della domanda.
 
 ### 3. Esercizi scritti Parte 2 e Simulazione completa (`#/esercizi`)
-- **20 esercizi originali** calibrati sul formato reale della Parte 2 e sulle lezioni del corso:
+- **22 esercizi originali** calibrati sul formato reale della Parte 2 e sulle lezioni del corso:
   - **10 di Tipo 1 (Array, strutture dati e algoritmi iterativi)**: scansioni a spazio costante, fusione multipla ad albero, HeapSort e due indici, varianti Insertion Sort, partizionamento a tre vie, ricerca binaria su intervalli, Counting Sort stabile, sottosequenze crescenti, Min-Heap (`k` minimi) e manipolazione in-place di liste.
-  - **10 di Tipo 2 (Ricorsione su alberi/liste e ricorrenze)**: visite su alberi binari, BST, AVL e B-alberi, eliminazione di nodi semplici, potatura di ricerca, differenza e filtraggio ricorsivo su liste concatenate, equazioni di ricorrenza e metodo iterativo.
+  - **12 di Tipo 2 (Ricorsione su alberi/liste e ricorrenze)**: visite su alberi binari, BST, AVL e B-alberi (foglie allo stesso livello, altezza/minimo in `O(log_t n)`, capacità `[t − 1, 2t − 1]`), eliminazione di nodi semplici, potatura di ricerca, differenza e filtraggio ricorsivo su liste concatenate, equazioni di ricorrenza e metodo iterativo.
 - Editor di pseudocodice/Python, alberi SVG e **aiuti progressivi a 3 livelli** (approccio, struttura dati / schema ricorsivo, trappole di complessità) prima di mostrare la soluzione.
 - **Correzione a 3 livelli**:
   1. **Controlli statici automatici** su pseudocodice e complessità dichiarata (`analizzaPseudocodice`).
@@ -50,12 +50,12 @@ I motori di calcolo, selezione, valutazione e parsing sono scritti in **TypeScri
 
 ```text
 Algo1/
-├── dati/                   # Catalogo dei 230 tipi di domanda (indice.json e schema.json)
-├── domande/                # 1325 domande validate, un file per lezione (L01.json … L15.json)
+├── dati/                   # Catalogo dei 240 tipi di domanda (indice.json e schema.json)
+├── domande/                # 1379 domande validate, un file per lezione (L01.json … L16.json)
 ├── content/
 │   ├── topics.ts           # Tassonomia delle 16 lezioni (L01–L16)
 │   ├── theory/             # 16 schede di teoria (L01.md … L16.md) + test di integrità
-│   └── exercises/          # 20 esercizi scritti Parte 2 (Tipo 1 e Tipo 2) + test di verifica
+│   └── exercises/          # 22 esercizi scritti Parte 2 (Tipo 1 e Tipo 2) + test di verifica
 ├── src/
 │   ├── engine/             # Motori puri: types, date-utils, rng, scoring, selection, stats,
 │   │                       # tree-parser, content-parser, written, theory

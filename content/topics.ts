@@ -152,8 +152,8 @@ export const TOPICS: TopicDef[] = [
     lezione: 16,
     label: 'B-Alberi',
     area: 'strutture-dati',
-    tipi: 0,
+    tipi: 10,
     alta: 0,
-    aperte: 0,
+    aperte: 1,
   },
 ];

@@ -1,0 +1,283 @@
+{
+  "_schema": "schema.json",
+  "lezione": {
+    "numero": 16,
+    "titolo": "B-Alberi",
+    "file": "PL16.pdf",
+    "contenuti": [
+      "Motivazione per memoria secondaria e riduzione degli accessi I/O rispetto ad AVL e ABR",
+      "Definizione di B-albero di grado minimo t ≥ 2: capacità dei nodi (t−1 .. 2t−1 chiavi, t .. 2t figli), radice (1 .. 2t−1 chiavi) e tutte le foglie allo stesso livello",
+      "Analisi dell'altezza: numero minimo di chiavi 2t^h − 1 ⇒ h ≤ log_t((n+1)/2) = O(log_t n)",
+      "Rappresentazione del nodo in Python (t, is_leaf, chiavi, figli)",
+      "Ricerca di una chiave: costo I/O O(log_t n) e costo CPU O(t log_t n) (o O(log n) con ricerca binaria nel nodo)",
+      "Inserimento e split dei nodi pieni (overflow a 2t chiavi, promozione della mediana, crescita dell'altezza solo allo split della radice)",
+      "Cancellazione da foglia e da nodo interno (predecessore/successore, prestito dal fratello, fusione e riduzione dell'altezza)",
+      "Procedure ricorsive su B-alberi: conteggio chiavi O(n/t), altezza O(log_t n), verifica capacità O(n) e livello foglie O(n/t)"
+    ],
+    "nota": "Tutte le varianti utilizzano grado minimo t ≥ 2 (con t = 2 corrisponde agli alberi 2-3-4: 1..3 chiavi per nodo interno, 2..4 figli). Negli esercizi in pseudocodice i campi del nodo sono t, is_leaf, chiavi e figli."
+  },
+  "tipi": [
+    {
+      "id": "L16-T01",
+      "titolo": "Definizione di B-albero e memoria secondaria",
+      "argomento": "Definizioni",
+      "formato": "multipla",
+      "frequenza": "media",
+      "difficolta": 1,
+      "fonte": "Dispensa 16, motivazione per memoria secondaria e definizione di B-albero di grado minimo t ≥ 2.",
+      "descrizione": "Domanda sui motivi dell'uso dei B-alberi rispetto agli AVL e sulla definizione formale delle proprietà di un B-albero.",
+      "conoscenze": [
+        "I B-alberi sono alberi di ricerca multi-via progettati per ridurre gli accessi a memoria secondaria (ogni nodo corrisponde a un blocco disco).",
+        "In un B-albero di grado minimo t ≥ 2 ogni nodo contiene chiavi ordinate che separano i sottoalberi figli.",
+        "Tutte le foglie di un B-albero si trovano esattamente alla stessa profondità.",
+        "Un B-albero non è un albero binario: con grado minimo t ≥ 2 ogni nodo interno ha almeno t figli."
+      ],
+      "procedimento": [
+        "Verificare l'obiettivo principale: minimizzare le operazioni I/O aumentando il fattore di ramificazione t.",
+        "Ricordare i vincoli di capacità, ordinamento delle chiavi separatore e profondità uniforme delle foglie."
+      ],
+      "trappole": [
+        "Credere che i B-alberi siano alberi binari o usino rotazioni come gli AVL.",
+        "Confondere l'altezza O(log_t n) con la minimizzazione dello spazio in RAM.",
+        "Pensare che le foglie possano trovarsi a livelli che differiscono di 1 come negli AVL.",
+        "Confondere il grado minimo t con il numero massimo di chiavi."
+      ],
+      "come_generare_varianti": "Chiedere perché gli AVL sono inadatti su disco, quali proprietà definiscono un B-albero o quale affermazione è falsa sulle proprietà generali."
+    },
+    {
+      "id": "L16-T02",
+      "titolo": "Capacità di chiavi e figli nei nodi",
+      "argomento": "Proprietà strutturali",
+      "formato": "multipla",
+      "frequenza": "media",
+      "difficolta": 2,
+      "fonte": "Dispensa 16, vincoli di capacità su radice, nodi interni e foglie in funzione di t.",
+      "descrizione": "Dato un grado minimo t (es. t = 2, 3, 4, 5), determinare numero minimo/massimo di chiavi o figli nella radice e nei nodi diversi dalla radice.",
+      "conoscenze": [
+        "Ogni nodo diverso dalla radice (se l'albero non è vuoto) contiene almeno t − 1 chiavi e al più 2t − 1 chiavi.",
+        "Ogni nodo interno diverso dalla radice ha quindi da t a 2t figli.",
+        "La radice (in un albero non vuoto) può avere anche una sola chiave (da 1 a 2t − 1 chiavi, quindi almeno 2 figli se non è foglia).",
+        "Un nodo interno con k chiavi possiede esattamente k + 1 figli."
+      ],
+      "procedimento": [
+        "Distinguere subito se la domanda riguarda la radice (minimo 1 chiave) oppure un nodo non-radice (minimo t − 1 chiavi).",
+        "Applicare le formule t − 1, 2t − 1 per le chiavi e t, 2t per i figli."
+      ],
+      "trappole": [
+        "Applicare t − 1 anche alla radice invece di 1.",
+        "Confondere 2t − 1 (massimo numero di chiavi) con 2t (massimo numero di figli).",
+        "Usare t al posto di t − 1 per il minimo numero di chiavi.",
+        "Dimenticare che il numero di figli è k + 1 e non k."
+      ],
+      "come_generare_varianti": "Variare t (2, 3, 4, 5, 10) e chiedere minimo/massimo di chiavi nella radice, in un nodo interno non-radice, oppure minimo/massimo numero di figli."
+    },
+    {
+      "id": "L16-T03",
+      "titolo": "Altezza del B-albero e numero minimo di chiavi",
+      "argomento": "Altezza e bilanciamento",
+      "formato": "multipla",
+      "frequenza": "media",
+      "difficolta": 2,
+      "fonte": "Dispensa 16, analisi dell'altezza h ≤ log_t((n + 1)/2) e numero minimo di chiavi per altezza h.",
+      "descrizione": "Calcolare il numero minimo di chiavi per raggiungere altezza h (2t^h − 1), il limite superiore dell'altezza o l'altezza massima dati n e t.",
+      "conoscenze": [
+        "Un B-albero di grado minimo t ≥ 2 e altezza h ≥ 1 ha almeno 2t^h − 1 chiavi (radice con 1 chiave e 2 figli; ogni altro nodo con t − 1 chiavi e t figli).",
+        "Da n ≥ 2t^h − 1 segue h ≤ log_t((n + 1) / 2).",
+        "Con altezza h = 0 (solo radice foglia), il numero minimo di chiavi in un B-albero non vuoto è 1."
+      ],
+      "procedimento": [
+        "Sostituire t e h in 2t^h − 1 (per chiavi minime) oppure verificare h = ⌊log_t((n + 1) / 2)⌋ (per altezza massima).",
+        "Controllare la coerenza: con t = 2 e h = 1 il minimo è 2·2 − 1 = 3 chiavi (radice da 1 chiave, 2 foglie da 1 chiave ciascuna)."
+      ],
+      "trappole": [
+        "Dimenticare il coefficiente 2 davanti a t^h (usando t^h − 1).",
+        "Usare log_2 invece di log_t.",
+        "Contare h = numero di livelli invece della profondità delle foglie (con radice a livello 0).",
+        "Usare t invece di t − 1 chiavi nei nodi ai livelli successivi alla radice."
+      ],
+      "come_generare_varianti": "Fissare piccoli valori di t ed h (es. t = 2 o 3, h = 2 o 3) per calcolare il minimo di chiavi, oppure fissare n e t per trovare l'altezza massima."
+    },
+    {
+      "id": "L16-T04",
+      "titolo": "Riconoscere un B-albero valido e individuare violazioni",
+      "argomento": "Riconoscimento",
+      "formato": "multipla",
+      "frequenza": "media",
+      "difficolta": 2,
+      "fonte": "Dispensa 16, verifica strutturale delle proprietà di ordinamento, capacità e profondità.",
+      "descrizione": "Dato uno schema testuale di un B-albero e un grado minimo t, stabilire se è valido o quale proprietà è violata.",
+      "conoscenze": [
+        "Ogni nodo non-radice deve avere k ∈ [t − 1, 2t − 1] chiavi.",
+        "Ogni nodo interno con k chiavi deve avere esattamente k + 1 figli.",
+        "Tutte le chiavi nel figlio i devono essere comprese nell'intervallo (chiavi[i−1], chiavi[i]).",
+        "Tutte le foglie devono trovarsi alla medesima profondità."
+      ],
+      "procedimento": [
+        "Controllare il numero di chiavi di ciascun nodo rispetto a [t − 1, 2t − 1] (per la radice [1, 2t − 1]).",
+        "Verificare la corrispondenza figli = chiavi + 1 nei nodi interni, l'ordinamento degli intervalli e il livello uniforme delle foglie."
+      ],
+      "trappole": [
+        "Ignorare che una chiave in un figlio viola il separatore di un antenato.",
+        "Accettare foglie su due livelli diversi come se fosse un albero AVL.",
+        "Dimenticare che k chiavi richiedono esattamente k + 1 figli.",
+        "Controllare solo la radice ignorando i nodi interni o le foglie."
+      ],
+      "come_generare_varianti": "Descrivere un piccolo albero a 2 livelli con t = 2 o t = 3 introducendo una singola violazione netta (underflow, overflow, chiave fuori intervallo, foglie a profondità diversa, oppure albero completamente valido)."
+    },
+    {
+      "id": "L16-T05",
+      "titolo": "Ricerca in un B-albero e sequenza dei nodi visitati",
+      "argomento": "Ricerca",
+      "formato": "multipla",
+      "frequenza": "media",
+      "difficolta": 2,
+      "fonte": "Dispensa 16, algoritmo di ricerca ricorsiva in un B-albero e analisi accessi I/O vs CPU.",
+      "descrizione": "Dato un B-albero e una chiave k da cercare, determinare la sequenza esatta dei nodi visitati o dei confronti, oppure gli accessi a blocco.",
+      "conoscenze": [
+        "In un nodo x si trova il minimo indice i con k ≤ x.chiavi[i]; se uguale si restituisce True, altrimenti se x è foglia si restituisce False, altrimenti si scende in x.figli[i].",
+        "Il numero di nodi letti (accessi I/O) è al più h + 1 ∈ O(log_t n).",
+        "Il tempo CPU totale è O(t log_t n) con scansione lineare nel nodo."
+      ],
+      "procedimento": [
+        "Partire dalla radice e confrontare k con le chiavi del nodo per scegliere il puntatore al figlio corretto.",
+        "Proseguire fino al nodo che contiene k oppure fino a una foglia."
+      ],
+      "trappole": [
+        "Scegliere il figlio i − 1 invece di i quando k > x.chiavi[i − 1].",
+        "Fermarsi alla radice quando k non è presente invece di scendere fino alla foglia.",
+        "Contare le chiavi totali visitate invece dei nodi (blocchi) letti.",
+        "Supporre costo O(log_2 n) accessi a disco anziché O(log_t n)."
+      ],
+      "come_generare_varianti": "Costruire un B-albero valido a 2 o 3 livelli (t = 2 o 3) e chiedere la sequenza di chiavi/nodi attraversati per una chiave presente o assente."
+    },
+    {
+      "id": "L16-T06",
+      "titolo": "Inserimento, split dei nodi pieni e crescita dell'altezza",
+      "argomento": "Inserimento e split",
+      "formato": "multipla",
+      "frequenza": "media",
+      "difficolta": 3,
+      "fonte": "Dispensa 16, gestione dell'overflow con split di foglia e propagazione fino alla radice.",
+      "descrizione": "Dato uno stato del B-albero (o una sequenza di inserimenti con t fissato), determinare quale chiave viene promossa nello split, la struttura risultante o quando cresce l'altezza.",
+      "conoscenze": [
+        "Quando un nodo ha già 2t − 1 chiavi e riceve una nuova chiave (o nello split preventivo prima di scendere), contiene 2t chiavi concettuali o 2t − 1 divise attorno alla mediana.",
+        "Con t = 2 (max 3 chiavi), all'inserimento della 4ª chiave in una foglia da 3 chiavi (o al split preventivo della radice piena a 3 chiavi), sale la chiave mediana lasciando 1 o 2 chiavi nei figli (in 2t chiavi ordinate [c₀, c₁, c₂, c₃], salendo c₁ si ottiene [c₀] e [c₂, c₃]; salendo da 2t−1=[c₀,c₁,c₂] prima dell'inserimento sale c₁ lasciando [c₀] e [c₂]).",
+        "L'altezza di un B-albero aumenta esclusivamente quando avviene lo split della radice."
+      ],
+      "procedimento": [
+        "Distinguere chiaramente se la domanda descrive lo split di un nodo già pieno a 2t − 1 chiavi prima di inserire (split preventivo: sale la chiave di indice t − 1, lasciando t − 1 chiavi a sinistra e t − 1 a destra) oppure la divisione dopo l'overflow a 2t chiavi.",
+        "Specificare esplicitamente la regola adottata nell'enunciato quando può cambiare la scelta della mediana per 2t chiavi."
+      ],
+      "trappole": [
+        "Creare un nuovo nodo sotto la foglia invece di dividere la foglia e promuovere la mediana nel padre.",
+        "Dimenticare che se il padre raggiunge il limite, lo split si propaga verso la radice.",
+        "Pensare che l'altezza cresca quando si splitta una foglia qualunque (cresce solo allo split della radice!).",
+        "Lasciare la chiave promossa anche in uno dei due figli."
+      ],
+      "come_generare_varianti": "Usare split preventivo su nodi a 2t−1 chiavi (dove la mediana è univoca: indice t−1 su 2t−1 elementi!) oppure specificare esplicitamente l'insieme di 2t−1 chiavi del nodo da dividere, evitando qualsiasi ambiguità."
+    },
+    {
+      "id": "L16-T07",
+      "titolo": "Cancellazione, prestito da fratello e fusione",
+      "argomento": "Cancellazione",
+      "formato": "multipla",
+      "frequenza": "media",
+      "difficolta": 3,
+      "fonte": "Dispensa 16, cancellazione da foglia e nodo interno, prestito e fusione con riduzione dell'altezza.",
+      "descrizione": "Dato un B-albero con t fissato e una chiave da cancellare, individuare se occorre semplice rimozione, sostituzione (predecessore/successore), prestito dal fratello o fusione (merge).",
+      "conoscenze": [
+        "Da una foglia con almeno t chiavi si rimuove direttamente la chiave (ne restano almeno t − 1).",
+        "Se una foglia scenderebbe sotto t − 1 chiavi e un fratello adiacente ha almeno t chiavi, si fa un prestito: una chiave scende dal padre nel nodo carente e una chiave del fratello sale nel padre.",
+        "Se entrambi i fratelli adiacenti hanno esattamente t − 1 chiavi, si fondono il nodo, la chiave separatrice del padre e il fratello in un unico nodo da 2t − 1 (o 2t − 2 dopo la rimozione) chiavi.",
+        "Se la fusione svuota la radice, l'unico figlio diventa la nuova radice e l'altezza dell'albero diminuisce di 1."
+      ],
+      "procedimento": [
+        "Identificare se il nodo coinvolto resta con ≥ t − 1 chiavi.",
+        "In caso di underflow, verificare se il fratello adiacente ha > t − 1 chiavi (prestito attraverso il padre) o se bisogna fondere (merge con la chiave separatrice del padre)."
+      ],
+      "trappole": [
+        "Spostare direttamente una chiave dal fratello al nodo senza passare per il padre (violerebbe la proprietà di ricerca).",
+        "Dimenticare la chiave separatrice del padre durante la fusione di due fratelli.",
+        "Effettuare una fusione quando un fratello adiacente poteva prestare una chiave.",
+        "Cancellare da un nodo interno ignorando i suoi figli."
+      ],
+      "come_generare_varianti": "Costruire scenari netti con t = 2 o t = 3 per ciascuno dei 4 casi: rimozione diretta, prestito dal fratello (chiedendo la nuova chiave nel padre), fusione di due fratelli, riduzione dell'altezza alla radice."
+    },
+    {
+      "id": "L16-T08",
+      "titolo": "Complessità delle operazioni e degli algoritmi su B-alberi",
+      "argomento": "Complessità operazioni",
+      "formato": "multipla",
+      "frequenza": "media",
+      "difficolta": 2,
+      "fonte": "Dispensa 16, complessità I/O e CPU di ricerca, inserimento, cancellazione e visite strutturali.",
+      "descrizione": "Determinare la complessità temporale (I/O o CPU) delle operazioni su B-albero di n chiavi e grado minimo t.",
+      "conoscenze": [
+        "Ricerca, inserimento e cancellazione accedono a O(log_t n) nodi (I/O) e impiegano O(t · log_t n) in CPU con scansione lineare nei nodi.",
+        "L'altezza può essere calcolata scendendo lungo un singolo cammino (figli[0]) in tempo O(log_t n).",
+        "Visitare tutti gli N nodi di un B-albero (es. per contare le chiavi o verificare che le foglie siano allo stesso livello) costa Θ(N) = O(n / t) se ogni nodo legge len(chiavi) in O(1), oppure O(n) se si scorrono tutte le singole chiavi."
+      ],
+      "procedimento": [
+        "Distinguere fra operazioni lungo un singolo cammino radice-foglia (O(log_t n) nodi) e visite dell'intero albero (O(n / t) nodi).",
+        "Verificare se t è considerato fissato o parametro esplicito."
+      ],
+      "trappole": [
+        "Scrivere O(n) per l'altezza o la ricerca di un B-albero.",
+        "Confondere O(n / t) (numero di nodi) con O(n) o O(log_t n) nelle visite globali.",
+        "Trascurare il fattore t nel costo CPU quando si scansionano linearmente fino a 2t − 1 chiavi per nodo.",
+        "Confondere il costo di accesso ai blocchi O(log_t n) con quello di scansione dell'array dei figli."
+      ],
+      "come_generare_varianti": "Chiedere la complessità migliore per calcolare l'altezza, contare le chiavi, cercare una chiave (I/O vs CPU) o visitare tutti i nodi."
+    },
+    {
+      "id": "L16-T09",
+      "titolo": "Confronto tra B-alberi, AVL e tabelle hash",
+      "argomento": "Confronto strutture",
+      "formato": "multipla",
+      "frequenza": "bassa",
+      "difficolta": 2,
+      "fonte": "Dispensa 16, confronto tra memoria secondaria, bilanciamento AVL e ricerche per intervallo.",
+      "descrizione": "Scegliere la struttura adatta o spiegare il compromesso tra B-alberi, AVL e tabelle hash.",
+      "conoscenze": [
+        "Un B-albero dimensiona 2t − 1 chiavi alla taglia di una pagina disco, sfruttando la località spaziale e riducendo i livelli rispetto a un AVL binario.",
+        "Rispetto alle tabelle hash, i B-alberi mantengono l'ordinamento delle chiavi e supportano ricerche per intervallo (range query) e predecessore/successore in O(log_t n + k / t).",
+        "In RAM su strutture piccole, un AVL o un hash hanno minor overhead di gestione dei blocchi."
+      ],
+      "procedimento": [
+        "Valutare il contesto: su disco o con range query ordinate vince il B-albero; per lookup esatti in RAM vince hash."
+      ],
+      "trappole": [
+        "Scegliere le tabelle hash per ricerche d'intervallo ordinate in tempo logaritmico.",
+        "Scegliere un AVL binario per grandi indici su disco sostenendo che costa meno I/O.",
+        "Affermare che un B-albero ha sempre ricerche esatte in O(1) pessimo."
+      ],
+      "come_generare_varianti": "Proporre scenari applicativi (indice su SSD con query [a, b], confronto di accessi I/O per n = 10^9) chiedendo quale struttura/motivazione è corretta."
+    },
+    {
+      "id": "L16-T10",
+      "titolo": "Funzioni ricorsive su B-alberi",
+      "argomento": "Algoritmi su B-alberi",
+      "formato": "aperta",
+      "frequenza": "media",
+      "difficolta": 3,
+      "fonte": "Dispensa 16, esercizi su B-alberi: conteggio chiavi O(n/t), altezza O(log_t n) e minimo O(log_t n).",
+      "descrizione": "Scrivere in pseudocodice Python una funzione ricorsiva su nodi B-albero (campi chiavi, figli, is_leaf) rispettando il vincolo asintotico richiesto.",
+      "conoscenze": [
+        "Ogni nodo r dispone di r.chiavi (lista di chiavi ordinate), r.figli (lista di figli) e r.is_leaf (booleano).",
+        "len(r.chiavi) e len(r.figli) costano O(1) in Python.",
+        "Per altezza o minimo/massimo di un B-albero non vuoto basta seguire un solo figlio per livello in tempo O(log_t n), senza visitare tutti gli O(n/t) nodi."
+      ],
+      "procedimento": [
+        "Gestire il caso base r is None e il caso base foglia r.is_leaf.",
+        "Se il problema dipende solo dalla profondità o da un estremo, fare una sola chiamata ricorsiva (O(log_t n)); se aggrega su tutto l'albero, iterare su r.figli (O(n/t))."
+      ],
+      "trappole": [
+        "Visitare tutti i figli per calcolare l'altezza (costerebbe O(n/t) invece di O(log_t n)).",
+        "Iterare manualmente sugli elementi di r.chiavi con un ciclo per sommare 1 ad ogni chiave (costerebbe O(n) invece di O(n/t) per il conteggio).",
+        "Dimenticare il caso base r is None oppure r.is_leaf.",
+        "Usare variabili globali."
+      ],
+      "come_generare_varianti": "Chiedere procedure su BTreeNode: altezza in O(log_t n), conteggio totale delle chiavi in O(n/t), oppure chiave minima/massima in O(log_t n)."
+    }
+  ]
+}

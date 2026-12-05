@@ -1316,4 +1316,271 @@ export const EXERCISES_PART2: readonly WrittenExercise[] = [
       { id: 'r3', label: 'Dimostrazione formale N = O(n / t) e costo O(n / t)', points: 3 },
     ],
   },
+  {
+    id: 'EX2-11',
+    category: 'esercizio-2',
+    topic: 'B-Alberi, calcolo dell’altezza e del minimo su un singolo cammino in O(log_t n)',
+    title: 'Altezza e chiave minima di un B-albero in tempo O(log_t n)',
+    difficulty: 1,
+    points: 10,
+    statement:
+      'Sia dato un B-albero non vuoto (o eventualmente vuoto) di grado minimo t ≥ 2 rappresentato tramite nodi dotati dei campi chiavi (lista ordinata), figli e is_leaf. Progettare una procedura ricorsiva che, data la radice r, restituisca la coppia (altezza, chiave_minima) (con (−1, None) per albero vuoto e altezza 0 per una foglia) in tempo O(log_t n), senza variabili globali né allocazione di nuovi nodi.',
+    examples: [
+      {
+        input: 'Radice [25, 50] (is_leaf=False) con foglie [6, 14], [35], [62, 80]',
+        output: '(1, 6)',
+        note: 'Scendendo sempre in figli[0] si raggiunge la foglia [6, 14] a profondità 1 con minimo 6.',
+      },
+      {
+        input: 'Radice foglia [18, 29] (is_leaf=True)',
+        output: '(0, 18)',
+      },
+    ],
+    constraints: [
+      'Algoritmo ricorsivo senza variabili globali né nuovi nodi.',
+      'Complessità temporale O(log_t n) (vietato visitare tutto l’albero in O(n / t)).',
+      'Scrivere e risolvere l’equazione di ricorrenza in funzione di h e di n, t.',
+    ],
+    hints: [
+      'In un B-albero tutte le foglie sono allo stesso livello e il minimo assoluto è sempre l’elemento r.chiavi[0] della foglia più a sinistra.',
+      'Non serve ciclare su r.figli: basta una sola chiamata ricorsiva su r.figli[0].',
+      'La ricorrenza lungo il cammino di altezza h è T(h) = T(h − 1) + Θ(1), con h ≤ log_t((n + 1)/2).',
+    ],
+    staticRules: [
+      {
+        kind: 'has-def',
+        label: 'Funzione definita con def',
+        required: true,
+        hint: 'Definisci la funzione ricorsiva con def ...',
+      },
+      {
+        kind: 'has-comments',
+        label: 'Pseudocodice commentato (#)',
+        required: false,
+        hint: 'Commenta il caso base foglia e la discesa unica lungo figli[0].',
+      },
+      {
+        kind: 'no-global',
+        label: 'Nessuna variabile globale',
+        required: true,
+        hint: 'Restituisci la coppia (altezza, minimo) via return.',
+      },
+      {
+        kind: 'no-new-node',
+        label: 'Nessun nuovo nodo allocato',
+        required: true,
+        hint: 'Non allocare nuovi nodi.',
+      },
+      {
+        kind: 'is-recursive',
+        label: 'Chiama sé stessa ricorsivamente',
+        required: true,
+        hint: 'Richiama sé stessa su r.figli[0].',
+      },
+      {
+        kind: 'has-base-case',
+        label: 'Gestisce i casi base (None / is_leaf)',
+        required: true,
+        hint: 'Gestisci r is None e r.is_leaf.',
+      },
+    ],
+    quickChecks: [
+      {
+        id: 'EX2-11-q1',
+        prompt:
+          'Perché per calcolare altezza e minimo di un B-albero è scorretto (sub-ottimale) visitare tutti i figli in r.figli?',
+        options: [
+          'Perché visitare tutti i nodi costa O(n / t) anziché O(log_t n)',
+          'Perché le foglie di sinistra e di destra possono trovarsi a profondità diverse',
+          'Perché il minimo può trovarsi anche in un nodo interno',
+          'Perché len(r.figli) costa Θ(n)',
+        ],
+        correctIndex: 0,
+        explanation:
+          'Tutte le foglie hanno uguale profondità e le chiavi minime stanno sempre nel ramo tutto a sinistra: scendere solo in figli[0] evita O(n / t) riducendo il costo a O(log_t n).',
+      },
+      {
+        id: 'EX2-11-q2',
+        prompt:
+          'Su un B-albero con radice [40], figlio sinistro interno [15] e sua foglia sinistra [4, 9], cosa restituisce altezza_e_minimo?',
+        options: ['(1, 4)', '(2, 4)', '(2, 15)', '(3, 4)'],
+        correctIndex: 1,
+        explanation:
+          'La foglia [4, 9] restituisce (0, 4); [15] restituisce (1, 4); la radice [40] restituisce (2, 4).',
+      },
+    ],
+    solution: {
+      naiveApproach:
+        'Visitare ricorsivamente ogni figlio in r.figli per prendere il massimo delle altezze e il minimo delle chiavi costa Θ(N) = O(n / t).',
+      idea: 'Sfruttando le proprietà strutturali del B-albero (tutte le foglie alla stessa profondità, sottoalbero figli[0] contenente tutte le chiavi minori di r.chiavi[0]), si scende unicamente lungo r.figli[0] fino a una foglia in O(log_t n).',
+      pseudocode: `def altezza_e_minimo(r):
+    # Caso base: albero vuoto
+    if r is None or len(r.chiavi) == 0:
+        return -1, None
+    # Caso base foglia: profondita' raggiunta e minimo in prima posizione
+    if r.is_leaf:
+        return 0, r.chiavi[0]
+    # Scende solo lungo il primo figlio (O(log_t n))
+    h, min_val = altezza_e_minimo(r.figli[0])
+    return h + 1, min_val`,
+      recurrence: 'T(h) = T(h − 1) + Θ(1), con T(0) = Θ(1) e h ≤ log_t((n + 1)/2)',
+      recurrenceSteps:
+        'Metodo iterativo: T(h) = T(0) + h · c = Θ(h). Poiché in un B-albero di grado minimo t ≥ 2 vale h ≤ log_t((n + 1)/2), il tempo e lo spazio nello stack risultano O(log_t n).',
+      complexity: 'O(log_t n)',
+      spaceComplexity: 'O(log_t n) nello stack delle chiamate ricorsive.',
+    },
+    rubric: [
+      {
+        id: 'r1',
+        label: 'Discesa su un solo figlio (r.figli[0]) senza esplorare gli altri rami',
+        points: 5,
+      },
+      { id: 'r2', label: 'Gestione corretta dei casi base None e is_leaf', points: 2 },
+      { id: 'r3', label: 'Ricorrenza e dimostrazione del costo O(log_t n) vs O(n / t)', points: 3 },
+    ],
+  },
+  {
+    id: 'EX2-12',
+    category: 'esercizio-2',
+    topic: 'B-Alberi, conteggio delle chiavi e verifica dei vincoli di capacità in O(n / t)',
+    title: 'Verifica dei limiti di capacità [t − 1, 2t − 1] e conteggio chiavi',
+    difficulty: 2,
+    points: 10,
+    statement:
+      'Dato un B-albero di grado minimo t ≥ 2 memorizzato tramite nodi (chiavi, figli, is_leaf) e assumendo che len(r.chiavi) e len(r.figli) abbiano costo Θ(1), progettare una procedura ricorsiva che verifichi se ogni nodo rispetta i vincoli di capacità (1 ≤ |chiavi| ≤ 2t − 1 per la radice, t − 1 ≤ |chiavi| ≤ 2t − 1 per gli altri nodi) e di ramificazione (|figli| = |chiavi| + 1 per nodi interni, 0 per le foglie), restituendo la coppia (valido, totale_chiavi) in tempo O(n / t).',
+    examples: [
+      {
+        input: 't = 2, radice [30] con foglie [10, 20] e [40, 50, 60]',
+        output: '(True, 6)',
+        note: 'Radice ha 1 chiave e 2 figli; le foglie hanno 2 e 3 chiavi (entrambe in [1, 3]).',
+      },
+      {
+        input: 't = 3, radice [30] con foglie [10, 20] e [40]',
+        output: '(False, 4)',
+        note: 'Con t = 3 il minimo non-radice è t − 1 = 2 chiavi: la foglia [40] ne ha solo 1.',
+      },
+    ],
+    constraints: [
+      'Algoritmo ricorsivo senza variabili globali né allocazione di nuovi nodi.',
+      'Complessità temporale O(n / t) sui B-alberi strutturalmente validi.',
+      'Giustificare la ricorrenza e il costo O(n / t) in funzione di n e t.',
+    ],
+    hints: [
+      'Passa un flag booleano is_root=True alla radice e False nelle chiamate ricorsive sui figli.',
+      'Controlla minimo e massimo numero di chiavi in O(1) usando len(r.chiavi), senza ciclare sulle singole chiavi.',
+      'Ricorda di verificare anche len(r.figli) == 0 se r.is_leaf, oppure len(r.figli) == k + 1 altrimenti.',
+    ],
+    staticRules: [
+      {
+        kind: 'has-def',
+        label: 'Funzione definita con def',
+        required: true,
+        hint: 'Definisci la funzione ricorsiva con def ...',
+      },
+      {
+        kind: 'has-comments',
+        label: 'Pseudocodice commentato (#)',
+        required: false,
+        hint: 'Commenta il controllo su radice vs nodi interni/foglie e l’accumulo del conteggio.',
+      },
+      {
+        kind: 'no-global',
+        label: 'Nessuna variabile globale',
+        required: true,
+        hint: 'Restituisci (valido, totale) senza variabili globali.',
+      },
+      {
+        kind: 'no-new-node',
+        label: 'Nessun nuovo nodo allocato',
+        required: true,
+        hint: 'Non allocare nuovi nodi.',
+      },
+      {
+        kind: 'is-recursive',
+        label: 'Chiama sé stessa ricorsivamente',
+        required: true,
+        hint: 'Richiama sé stessa su ogni figlio c in r.figli passando is_root=False.',
+      },
+      {
+        kind: 'has-base-case',
+        label: 'Gestisce i casi base (None / is_leaf)',
+        required: true,
+        hint: 'Gestisci r is None e r.is_leaf.',
+      },
+    ],
+    quickChecks: [
+      {
+        id: 'EX2-12-q1',
+        prompt:
+          'Con t = 3, perché un albero avente radice [30] e due foglie [10, 20] e [40] viene giudicato non valido?',
+        options: [
+          'Perché la foglia [40] ha 1 sola chiave, violando il minimo t − 1 = 2 per i nodi non radice',
+          'Perché la radice [30] deve avere almeno 2 chiavi',
+          'Perché la foglia [10, 20] supera 2t − 1',
+          'Perché la radice dovrebbe avere 3 figli',
+        ],
+        correctIndex: 0,
+        explanation:
+          'La radice può avere da 1 a 2t − 1 chiavi, ma ogni altro nodo deve avere almeno t − 1 = 2 chiavi: [40] è in underflow.',
+      },
+      {
+        id: 'EX2-12-q2',
+        prompt:
+          'Perché usare len(r.chiavi) in O(1) mantiene il costo dell’algoritmo pari a O(n / t) anziché Θ(n)?',
+        options: [
+          'Perché conta le chiavi di ogni nodo in O(1) toccando solo gli N = O(n / t) nodi e gli N − 1 archi tra figli',
+          'Perché visita solo le foglie dell’albero',
+          'Perché si ferma dopo i primi t livelli',
+          'Perché divide sempre l’albero a metà in ogni nodo',
+        ],
+        correctIndex: 0,
+        explanation:
+          'Se scorressimo le singole chiavi spenderemmo Θ(n); usando len(r.chiavi) in Θ(1), il lavoro complessivo è proporzionale al numero di nodi N + archi = O(N) = O(n / t).',
+      },
+    ],
+    solution: {
+      idea: 'Visita ricorsiva su tutti i nodi con parametro is_root: ogni nodo controlla in O(1) che len(r.chiavi) rispetti il proprio intervallo ([1, 2t−1] se radice, [t−1, 2t−1] altrimenti) e la coerenza di r.figli, sommando ricorsivamente i conteggi dei figli.',
+      pseudocode: `def verifica_e_conta(r, t, is_root=True):
+    # Albero vuoto
+    if r is None:
+        return True, 0
+    k = len(r.chiavi)
+    # Limite minimo: 1 per la radice, t - 1 per ogni altro nodo
+    min_k = 1 if is_root else t - 1
+    ok = (min_k <= k <= 2 * t - 1)
+    if r.is_leaf:
+        # Una foglia non deve avere figli
+        if len(r.figli) != 0:
+            ok = False
+        return ok, k
+    # Un nodo interno con k chiavi deve avere esattamente k + 1 figli
+    if len(r.figli) != k + 1:
+        ok = False
+    tot = k
+    for c in r.figli:
+        ok_c, cnt_c = verifica_e_conta(c, t, False)
+        if not ok_c:
+            ok = False
+        tot += cnt_c
+    return ok, tot`,
+      recurrence: 'T(N) = ∑_{c ∈ r.figli} T(N_c) + Θ(1 + |r.figli|), con N = numero di nodi',
+      recurrenceSteps:
+        'Sommando su tutti gli N nodi dell’albero, ogni nodo contribuisce Θ(1) e ogni arco in r.figli viene iterato una sola volta (somma degli archi = N − 1), quindi T(N) = Θ(N). Quando l’albero soddisfa i vincoli di B-albero con t ≥ 2, N ≤ 1 + (n − 1)/(t − 1) = O(n / t).',
+      complexity: 'O(n / t)',
+      spaceComplexity: 'O(log_t n) sullo stack delle chiamate ricorsive.',
+    },
+    rubric: [
+      {
+        id: 'r1',
+        label: 'Distinzione corretta tra radice (min 1) e altri nodi (min t − 1)',
+        points: 4,
+      },
+      {
+        id: 'r2',
+        label: 'Controllo len(r.figli) su foglie e nodi interni + conteggio totale',
+        points: 3,
+      },
+      { id: 'r3', label: 'Analisi O(n / t) usando len() in Θ(1) e bound N = O(n / t)', points: 3 },
+    ],
+  },
 ];
