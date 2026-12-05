@@ -49,7 +49,7 @@ export function Home(props: AppPageProps) {
     {
       route: 'esercizi',
       title: 'Esercizi scritti (Parte 2)',
-      text: '10 problemi originali su array, alberi e liste con correzione a 3 livelli e simulazione da 20 punti.',
+      text: '20 problemi originali su array, ordinamenti, heap, liste e alberi con correzione a 3 livelli e simulazione da 20 punti.',
     },
     {
       route: 'statistiche',

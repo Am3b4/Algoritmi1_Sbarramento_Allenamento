@@ -122,8 +122,26 @@ export function analizzaPseudocodice(
 
   const lines = code.split(/\r?\n/);
   const codeOnly = stripComments(code);
-  const defMatch = /^\s*def\s+([A-Za-z_]\w*)\s*\(/m.exec(codeOnly);
-  const fnName = defMatch?.[1] ?? null;
+  const defs = Array.from(codeOnly.matchAll(/^([ \t]*)def\s+([A-Za-z_]\w*)\s*\(/gm));
+  const fnName = defs[0]?.[2] ?? null;
+
+  const hasRecursiveSelfCall = defs.some((m) => {
+    const indent = m[1]?.length ?? 0;
+    const name = m[2];
+    if (!name || m.index === undefined) return false;
+    const restLines = codeOnly.slice(m.index + m[0].length).split(/\r?\n/);
+    // Raccoglie il corpo della funzione fermandosi quando l'indentazione torna <= indent
+    const bodyLines: string[] = [];
+    for (let i = 1; i < restLines.length; i++) {
+      const line = restLines[i] ?? '';
+      if (line.trim() === '') continue;
+      const lineIndent = /^([ \t]*)/.exec(line)?.[1]?.length ?? 0;
+      if (lineIndent <= indent) break;
+      bodyLines.push(line);
+    }
+    const callRe = new RegExp(`\\b${name}\\s*\\(`);
+    return callRe.test(bodyLines.join('\n'));
+  });
 
   return rules.map((rule) => {
     let ok = true;
@@ -149,18 +167,13 @@ export function analizzaPseudocodice(
       case 'no-mergesort':
         ok = !/merge\s*_?sort/i.test(codeOnly);
         break;
-      case 'is-recursive': {
-        if (!fnName || defMatch === null) {
-          ok = false;
-        } else {
-          const afterHeader = codeOnly.slice(defMatch.index + defMatch[0].length);
-          const callRe = new RegExp(`\\b${fnName}\\s*\\(`);
-          ok = callRe.test(afterHeader);
-        }
+      case 'is-recursive':
+        ok = hasRecursiveSelfCall;
         break;
-      }
       case 'has-base-case':
-        ok = /\b(?:is\s+None|==\s*None|==\s*NULL|is\s+NULL|==\s*0|<=\s*1)\b/.test(codeOnly);
+        ok = /\b(?:is\s+None|==\s*None|==\s*NULL|is\s+NULL|==\s*0|<=\s*1)\b|\.is_leaf\b/.test(
+          codeOnly,
+        );
         break;
     }
 

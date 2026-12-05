@@ -526,4 +526,563 @@ export const EXERCISES_PART1: readonly WrittenExercise[] = [
       { id: 'r3', label: 'Analisi formale tempo Θ(n) e spazio Θ(1)', points: 3 },
     ],
   },
+  {
+    id: 'EX1-06',
+    category: 'esercizio-1',
+    topic: 'Ricerca binaria, lower bound e upper bound su array ordinati',
+    title: 'Conteggio degli elementi in un intervallo [a, b] su array ordinato',
+    difficulty: 1,
+    points: 10,
+    statement:
+      'Sia A un array di n interi ordinato in senso non decrescente (può contenere duplicati) e siano dati due interi a ≤ b. Progettare un algoritmo iterativo di costo temporale O(log n) e spazio ausiliario Θ(1) che restituisca il numero di elementi di A compresi nell’intervallo chiuso [a, b].',
+    examples: [
+      {
+        input: 'A = [2, 5, 5, 8, 10, 10, 10, 14, 19], a = 5, b = 10',
+        output: '6',
+        note: 'Gli elementi in [5, 10] occupano gli indici da 1 a 6 inclusi.',
+      },
+      {
+        input: 'A = [1, 3, 7, 12], a = 4, b = 6',
+        output: '0',
+      },
+    ],
+    constraints: [
+      'Complessità temporale richiesta: O(log n) (vietato scorrere linearmente i duplicati).',
+      'Spazio ausiliario Θ(1) e algoritmo iterativo.',
+      'Motivare formalmente la correttezza dei bordi e il costo logaritmico.',
+    ],
+    hints: [
+      'Trovare un elemento qualsiasi in [a, b] e poi allargarsi con due cicli while degrada a Θ(n) quando molti elementi cadono nell’intervallo.',
+      'Usa una prima ricerca binaria (lower bound) per trovare il più piccolo indice sx tale che A[sx] ≥ a.',
+      'Usa una seconda ricerca binaria (upper bound) per trovare il più piccolo indice dx tale che A[dx] > b: la risposta è dx − sx.',
+    ],
+    staticRules: [
+      {
+        kind: 'has-def',
+        label: 'Funzione definita con def',
+        required: true,
+        hint: 'Definisci la funzione con def ...',
+      },
+      {
+        kind: 'has-comments',
+        label: 'Pseudocodice commentato (#)',
+        required: false,
+        hint: 'Commenta le due ricerche binarie sui limiti dell’intervallo.',
+      },
+      {
+        kind: 'no-aux-array',
+        label: 'Nessun array ausiliario lineare',
+        required: true,
+        hint: 'Opera in spazio Θ(1) senza creare sotto-array.',
+      },
+    ],
+    quickChecks: [
+      {
+        id: 'EX1-06-q1',
+        prompt: 'Per A = [1, 4, 4, 4, 9, 13, 15], a = 4, b = 10, quale valore viene restituito?',
+        options: ['2', '3', '4', '5'],
+        correctIndex: 2,
+        explanation:
+          'lower_bound(4) = 1 e upper_bound(10) = 5 (indice di 13), quindi 5 − 1 = 4 elementi (4, 4, 4, 9).',
+      },
+      {
+        id: 'EX1-06-q2',
+        prompt:
+          'Perché partire da un elemento in [a, b] trovato con ricerca binaria e scorrere a destra e sinistra è errato rispetto al vincolo?',
+        options: [
+          'Perché non funziona se a == b',
+          'Perché se tutti gli n elementi stanno in [a, b] la scansione locale costa Θ(n)',
+          'Perché richiede spazio Θ(n)',
+          'Perché l’array deve contenere solo valori positivi',
+        ],
+        correctIndex: 1,
+        explanation:
+          'Con molti duplicati o un intervallo ampio, espandersi linearmente attorno a un punto richiede fino a n passi, perdendo l’O(log n).',
+      },
+    ],
+    solution: {
+      naiveApproach:
+        'Una scansione lineare dell’array conta gli elementi in [a, b] in Θ(n) senza sfruttare l’ordinamento.',
+      idea: 'Due ricerche binarie iterative separatamente individuano il primo indice sx con A[sx] ≥ a e il primo indice dx con A[dx] > b; se a > b o sx ≥ dx il risultato è 0, altrimenti dx − sx.',
+      pseudocode: `def conta_intervallo(A, a, b):
+    n = len(A)
+    if a > b or n == 0:
+        return 0
+    # Prima ricerca binaria: minimo indice con A[i] >= a
+    lo, hi = 0, n
+    while lo < hi:
+        mid = (lo + hi) // 2
+        if A[mid] < a:
+            lo = mid + 1
+        else:
+            hi = mid
+    sx = lo
+    # Seconda ricerca binaria: minimo indice con A[i] > b
+    lo, hi = sx, n
+    while lo < hi:
+        mid = (lo + hi) // 2
+        if A[mid] <= b:
+            lo = mid + 1
+        else:
+            hi = mid
+    dx = lo
+    return dx - sx`,
+      complexity:
+        'O(log n): si eseguono due ricerche binarie consecutive su un intervallo di ampiezza al più n, ciascuna di al più ⌈log₂(n + 1)⌉ iterazioni a costo Θ(1).',
+      spaceComplexity: 'Θ(1) — solo variabili scalari (lo, hi, mid, sx, dx).',
+    },
+    rubric: [
+      { id: 'r1', label: 'Due ricerche binarie iterative con invarianti corretti', points: 5 },
+      { id: 'r2', label: 'Gestione dei duplicati e dei casi limite (intervallo vuoto)', points: 2 },
+      { id: 'r3', label: 'Analisi tempo O(log n) e spazio Θ(1)', points: 3 },
+    ],
+  },
+  {
+    id: 'EX1-07',
+    category: 'esercizio-1',
+    topic: 'Counting Sort stabile con traslazione dell’intervallo (anche negativi)',
+    title: 'Ordinamento lineare stabile di interi con valori negativi',
+    difficulty: 2,
+    points: 10,
+    statement:
+      'Sia A un array di n numeri interi (eventualmente anche negativi o nulli) e siano min_val e max_val rispettivamente il minimo e il massimo valore presenti in A, con k = max_val − min_val + 1. Progettare una versione del Counting Sort che ordini A in modo stabile in tempo Θ(n + k) e spazio Θ(n + k).',
+    examples: [
+      {
+        input: 'A = [2, -3, 0, -3, 4, 0]',
+        output: '[-3, -3, 0, 0, 2, 4]',
+        note: 'min_val = −3, max_val = 4, k = 8: l’offset −min_val sposta −3 all’indice 0.',
+      },
+      {
+        input: 'A = [-5, -1, -5, -2]',
+        output: '[-5, -5, -2, -1]',
+      },
+    ],
+    constraints: [
+      'Complessità temporale Θ(n + k) (vietati algoritmi basati su confronti O(n log n)).',
+      'Garantire la stabilità dell’ordinamento (elementi uguali mantengono l’ordine relativo iniziale).',
+      'Analizzare tempo e spazio in funzione di n e k.',
+    ],
+    hints: [
+      'Trasla ogni chiave x nell’indice x − min_val dell’array delle frequenze C di lunghezza k.',
+      'Dopo le somme prefisse C[j] += C[j − 1], C[x − min_val] − 1 indica la posizione finale dell’ultima occorrenza di x.',
+      'Per mantenere la stabilità, scorri A da destra verso sinistra (da n − 1 a 0) mentre popoli l’array di output B.',
+    ],
+    staticRules: [
+      {
+        kind: 'has-def',
+        label: 'Funzione definita con def',
+        required: true,
+        hint: 'Definisci la funzione con def ...',
+      },
+      {
+        kind: 'has-comments',
+        label: 'Pseudocodice commentato (#)',
+        required: false,
+        hint: 'Commenta il calcolo di min/max, le somme prefisse e il riempimento da destra.',
+      },
+      {
+        kind: 'no-division',
+        label: 'Nessuna divisione (/ o //)',
+        required: true,
+        hint: 'Non servono divisioni nel Counting Sort.',
+      },
+    ],
+    quickChecks: [
+      {
+        id: 'EX1-07-q1',
+        prompt: 'Con A = [-5, -1, -5, -2], a quale indice di C viene conteggiato il valore −1?',
+        options: ['0', '3', '4', '5'],
+        correctIndex: 2,
+        explanation: 'Con min_val = −5, l’indice è −1 − (−5) = 4 (e k = −1 − (−5) + 1 = 5).',
+      },
+      {
+        id: 'EX1-07-q2',
+        prompt: 'Perché nella fase finale si scorre A dall’indice n − 1 fino a 0?',
+        options: [
+          'Per evitare di calcolare min_val',
+          'Per ridurre la complessità da Θ(n + k) a Θ(n)',
+          'Per preservare la stabilità fra chiavi uguali',
+          'Perché i numeri negativi vanno inseriti prima dei positivi',
+        ],
+        correctIndex: 2,
+        explanation:
+          'Scorrendo all’indietro, l’ultimo elemento uguale visto nell’input viene posto nell’ultima posizione disponibile della sua fascia, preservando l’ordine relativo.',
+      },
+    ],
+    solution: {
+      naiveApproach:
+        'Usare un algoritmo basato su confronti (es. HeapSort/MergeSort) costa Θ(n log n) invece di Θ(n + k) quando k = O(n).',
+      idea: 'Si determinano minimo m e massimo M in una scansione Θ(n), si alloca C di taglia k = M − m + 1 per contare A[i] − m, si accumulano i prefissi in C e infine si riempie B scorrendo A all’indietro.',
+      pseudocode: `def counting_sort_esteso(A):
+    n = len(A)
+    if n == 0:
+        return []
+    # Trova minimo e massimo in una passata lineare
+    m = A[0]
+    M = A[0]
+    for i in range(1, n):
+        if A[i] < m:
+            m = A[i]
+        if A[i] > M:
+            M = A[i]
+    k = M - m + 1
+    # Array delle frequenze traslato di -m
+    C = [0] * k
+    for x in A:
+        C[x - m] += 1
+    # Somme prefisse per ottenere le posizioni finali
+    for j in range(1, k):
+        C[j] += C[j - 1]
+    # Riempimento da destra a sinistra per preservare la stabilità
+    B = [0] * n
+    for i in range(n - 1, -1, -1):
+        idx = A[i] - m
+        C[idx] -= 1
+        B[C[idx]] = A[i]
+    return B`,
+      complexity:
+        'Θ(n + k): ricerca di m e M in Θ(n), conteggio in Θ(n), prefissi in Θ(k), scrittura di B in Θ(n).',
+      spaceComplexity: 'Θ(n + k) per l’array dei conteggi C di taglia k e l’output B di taglia n.',
+    },
+    rubric: [
+      {
+        id: 'r1',
+        label: 'Traslazione corretta tramite offset (x − min_val) su k valori',
+        points: 4,
+      },
+      { id: 'r2', label: 'Somme prefisse e ciclo inverso per garantire la stabilità', points: 3 },
+      { id: 'r3', label: 'Analisi tempo e spazio Θ(n + k)', points: 3 },
+    ],
+  },
+  {
+    id: 'EX1-08',
+    category: 'esercizio-1',
+    topic: 'Ottimizzazione di algoritmi iterativi, scansione lineare e spazio Θ(1)',
+    title: 'Sottosequenza contigua strettamente crescente più lunga',
+    difficulty: 2,
+    points: 10,
+    statement:
+      'Dato un array A di n interi, si vuole determinare la lunghezza massima di una sottosequenza contigua (sottoarray A[i..j]) i cui elementi siano strettamente crescenti (A[t] < A[t + 1] per ogni t ∈ {i, …, j − 1}). Dopo aver discusso il costo della soluzione ingenua che esplora ogni indice di partenza i, progettare un algoritmo iterativo ottimale in tempo Θ(n) e spazio ausiliario Θ(1).',
+    examples: [
+      {
+        input: 'A = [7, 2, 5, 9, 9, 1, 4, 6, 11, 3]',
+        output: '4',
+        note: 'Il tratto [1, 4, 6, 11] ha lunghezza 4, maggiore di [2, 5, 9] (lunghezza 3).',
+      },
+      {
+        input: 'A = [10, 8, 5, 2]',
+        output: '1',
+      },
+    ],
+    constraints: [
+      'Complessità temporale richiesta: Θ(n) (confrontata con la soluzione quadratica).',
+      'Spazio aggiuntivo Θ(1) e algoritmo iterativo.',
+      'Gestire correttamente anche il caso limite di array vuoto (output 0).',
+    ],
+    hints: [
+      'Nella soluzione ingenua, per ogni i si allunga j finché A[j − 1] < A[j], spendendo Θ(n²) se l’array è già strettamente crescente.',
+      'Osserva che due tratti crescenti massimali non si intersecano mai: se il tratto si interrompe in i, nessun tratto precedente che passa per i − 1 può continuare oltre.',
+      'Mantieni solo la lunghezza del tratto corrente corr e il massimo globale best in una singola scansione.',
+    ],
+    staticRules: [
+      {
+        kind: 'has-def',
+        label: 'Funzione definita con def',
+        required: true,
+        hint: 'Definisci la funzione con def ...',
+      },
+      {
+        kind: 'has-comments',
+        label: 'Pseudocodice commentato (#)',
+        required: false,
+        hint: 'Commenta il caso vuoto e il reset del contatore corrente.',
+      },
+      {
+        kind: 'no-aux-array',
+        label: 'Nessun array ausiliario lineare',
+        required: true,
+        hint: 'Usa solo due variabili scalari (corr e best).',
+      },
+    ],
+    quickChecks: [
+      {
+        id: 'EX1-08-q1',
+        prompt: 'Qual è l’output dell’algoritmo per A = [3, 6, 6, 8, 12, 15, 2]?',
+        options: ['2', '3', '4', '5'],
+        correctIndex: 2,
+        explanation:
+          'Con 6 == 6 il tratto [3, 6] (lunghezza 2) si interrompe; riparte [6, 8, 12, 15] di lunghezza 4.',
+      },
+      {
+        id: 'EX1-08-q2',
+        prompt:
+          'Qual è il costo nel caso peggiore dell’algoritmo ingenuo che prova ogni indice i di partenza?',
+        options: ['Θ(n)', 'Θ(n log n)', 'Θ(n²)', 'Θ(2ⁿ)'],
+        correctIndex: 2,
+        explanation:
+          'Su un array già strettamente crescente, da ogni i il ciclo interno percorre n − i passi: ∑_{i=0}^{n−1}(n − i) = Θ(n²).',
+      },
+    ],
+    solution: {
+      naiveApproach:
+        'Partire da ogni indice i avanzando finché A[j − 1] < A[j] costa Θ(n²) nel caso peggiore (array strettamente crescente).',
+      idea: 'I tratti massimali strettamente crescenti partizionano l’array in blocchi disgiunti: basta una sola scansione lineare che incrementa corr quando A[i] > A[i − 1] e lo azzera a 1 altrimenti, aggiornando best.',
+      pseudocode: `def max_tratto_crescente(A):
+    n = len(A)
+    if n == 0:
+        return 0
+    # Lunghezza del tratto corrente e massimo globale
+    corr = 1
+    best = 1
+    for i in range(1, n):
+        if A[i] > A[i - 1]:
+            corr += 1
+            if corr > best:
+                best = corr
+        else:
+            # Fine del tratto crescente: riparte dall'elemento corrente
+            corr = 1
+    return best`,
+      complexity: 'Θ(n) — singolo ciclo for da 1 a n − 1 con operazioni O(1) a ogni passo.',
+      spaceComplexity: 'Θ(1) — usa solo le variabili n, corr, best e i.',
+    },
+    rubric: [
+      {
+        id: 'r1',
+        label: 'Analisi dell’approccio ingenuo e giustificazione della partizione lineare',
+        points: 3,
+      },
+      { id: 'r2', label: 'Pseudocodice lineare in Θ(n) con caso limite A vuoto', points: 4 },
+      { id: 'r3', label: 'Analisi formale tempo Θ(n) e spazio Θ(1)', points: 3 },
+    ],
+  },
+  {
+    id: 'EX1-09',
+    category: 'esercizio-1',
+    topic: 'Min-Heap, costruzione bottom-up BuildMinHeap ed estrazione di k minimi',
+    title: 'Estrazione dei k elementi minimi tramite Min-Heap',
+    difficulty: 2,
+    points: 10,
+    statement:
+      'Dato un array A non ordinato di n interi e un intero 0 ≤ k ≤ n, progettare un algoritmo basato su Min-Heap che restituisca la lista dei k elementi più piccoli di A in ordine non decrescente con costo temporale O(n + k log n). Scrivere esplicitamente anche la procedura di ripristino verso il basso (heapify / scendi) su array 0-indexed.',
+    examples: [
+      {
+        input: 'A = [18, 7, 25, 3, 14, 9, 11], k = 3',
+        output: '[3, 7, 9]',
+        note: 'Dopo BuildMinHeap in Θ(n), si eseguono 3 estrazioni del minimo in O(log n) ciascuna.',
+      },
+      {
+        input: 'A = [40, 12, 12, 5, 28], k = 2',
+        output: '[5, 12]',
+      },
+    ],
+    constraints: [
+      'Complessità richiesta: O(n + k log n) (non è consentito ordinare tutto A quando k è piccolo, né inserire un elemento alla volta dall’alto in Θ(n log n)).',
+      'Implementare esplicitamente la funzione scendi(A, i, size) in indicizzazione 0-based.',
+      'Giustificare separatamente il costo Θ(n) della costruzione e O(k log n) delle k estrazioni.',
+    ],
+    hints: [
+      'In indicizzazione 0-based i figli del nodo i si trovano in 2i + 1 e 2i + 2; l’ultimo nodo interno è (n // 2) − 1.',
+      'Costruisci il Min-Heap dal basso verso l’alto chiamando scendi da (n // 2) − 1 fino a 0: ciò costa Θ(n), non Θ(n log n).',
+      'Per ciascuna delle k estrazioni salva A[0], porta l’ultimo elemento A[size − 1] in radice, riduci size di 1 e richiama scendi(A, 0, size).',
+    ],
+    staticRules: [
+      {
+        kind: 'has-def',
+        label: 'Funzione definita con def',
+        required: true,
+        hint: 'Definisci sia scendi sia la funzione principale con def ...',
+      },
+      {
+        kind: 'has-comments',
+        label: 'Pseudocodice commentato (#)',
+        required: false,
+        hint: 'Commenta BuildMinHeap bottom-up e le k estrazioni.',
+      },
+      {
+        kind: 'no-mergesort',
+        label: 'Non ordina tramite MergeSort',
+        required: true,
+        hint: 'Usa Min-Heap invece di ordinare tutto l’array.',
+      },
+    ],
+    quickChecks: [
+      {
+        id: 'EX1-09-q1',
+        prompt:
+          'Con array 0-indexed di lunghezza n = 11, qual è l’indice dell’ultimo nodo interno da cui parte BuildMinHeap?',
+        options: ['3', '4', '5', '6'],
+        correctIndex: 1,
+        explanation:
+          'L’ultimo nodo ha indice 10; suo padre (e quindi ultimo nodo interno) è (10 − 1) // 2 = (11 // 2) − 1 = 4 (figli 9 e 10).',
+      },
+      {
+        id: 'EX1-09-q2',
+        prompt: 'Qual è la complessità asintotica della costruzione bottom-up di un Min-Heap?',
+        options: ['Θ(log n)', 'Θ(n)', 'Θ(n log n)', 'Θ(n²)'],
+        correctIndex: 1,
+        explanation:
+          'La somma sulle altezze h ∈ [0, ⌊log₂ n⌋] di ⌈n / 2^{h+1}⌉ · O(h) converge a Θ(n).',
+      },
+    ],
+    solution: {
+      naiveApproach:
+        'Ordinare tutto l’array costa Θ(n log n); inserire gli n elementi in un heap vuoto uno per volta costa pure O(n log n) invece di O(n + k log n).',
+      idea: 'Si trasforma A in Min-Heap sul posto dal basso verso l’alto (Θ(n)), poi si eseguono k estrazioni del minimo ripristinando la proprietà di heap con scendi in O(log n) ciascuna.',
+      pseudocode: `def scendi(A, i, size):
+    # Ripristina il Min-Heap verso il basso dal nodo i
+    while True:
+        sx = 2 * i + 1
+        dx = 2 * i + 2
+        piccolo = i
+        if sx < size and A[sx] < A[piccolo]:
+            piccolo = sx
+        if dx < size and A[dx] < A[piccolo]:
+            piccolo = dx
+        if piccolo == i:
+            break
+        A[i], A[piccolo] = A[piccolo], A[i]
+        i = piccolo
+
+def k_minimi_heap(A, k):
+    n = len(A)
+    # BuildMinHeap bottom-up: parte dall'ultimo nodo interno
+    for i in range(n // 2 - 1, -1, -1):
+        scendi(A, i, n)
+    ris = []
+    size = n
+    # Estrae i k minimi successivi
+    for _ in range(min(k, n)):
+        ris.append(A[0])
+        size -= 1
+        A[0] = A[size]
+        scendi(A, 0, size)
+    return ris`,
+      complexity:
+        'O(n + k log n): BuildMinHeap richiede Θ(n) e ciascuna delle k estrazioni chiama scendi una volta al costo O(log n).',
+      spaceComplexity: 'Θ(1) spazio ausiliario di lavoro (escluso l’array risultato di taglia k).',
+    },
+    rubric: [
+      { id: 'r1', label: 'Procedura scendi iterativa corretta su indici 0-based', points: 3 },
+      { id: 'r2', label: 'BuildMinHeap bottom-up da n//2 − 1 e k estrazioni corrette', points: 4 },
+      { id: 'r3', label: 'Dimostrazione O(n + k log n) e distinzione da Θ(n log n)', points: 3 },
+    ],
+  },
+  {
+    id: 'EX1-10',
+    category: 'esercizio-1',
+    topic: 'Liste concatenate semplici, manipolazione in-place di puntatori',
+    title: 'Separazione in loco di una lista in posizioni pari e dispari',
+    difficulty: 3,
+    points: 10,
+    statement:
+      'Data la testa r di una lista concatenata semplice (record con campi chiave e next), progettare un algoritmo iterativo che separi i nodi della lista di partenza in due nuove liste: la prima contenente i nodi in posizione pari (indici 0, 2, 4, …) e la seconda i nodi in posizione dispari (indici 1, 3, 5, …), restituendo la coppia (testa_pari, testa_dispari). È vietato allocare nuovi nodi e la complessità deve essere O(n) in tempo e Θ(1) in spazio.',
+    examples: [
+      {
+        input: 'L = 10 → 20 → 30 → 40 → 50',
+        output: '(10 → 30 → 50,  20 → 40)',
+        note: 'Posizioni 0, 2, 4 nella lista pari; posizioni 1, 3 in quella dispari.',
+      },
+      {
+        input: 'L = 7',
+        output: '(7,  None)',
+      },
+    ],
+    constraints: [
+      'Algoritmo iterativo, senza creare nuovi nodi né strutture di appoggio.',
+      'Complessità temporale O(n) e spaziale Θ(1).',
+      'Chiudere correttamente con None la coda di entrambe le liste risultanti.',
+    ],
+    hints: [
+      'Se L è vuota o ha un solo nodo, puoi restituire subito (r, None).',
+      'Inizializza testa_p = r, testa_d = r.next e due puntatori correnti p = testa_p, d = testa_d.',
+      'Finché d is not None and d.next is not None, collega p.next = d.next, avanza p, poi collega d.next = p.next e avanza d.',
+    ],
+    staticRules: [
+      {
+        kind: 'has-def',
+        label: 'Funzione definita con def',
+        required: true,
+        hint: 'Definisci la funzione con def ...',
+      },
+      {
+        kind: 'has-comments',
+        label: 'Pseudocodice commentato (#)',
+        required: false,
+        hint: 'Commenta l’inizializzazione delle due liste e l’aggiornamento dei puntatori.',
+      },
+      {
+        kind: 'no-new-node',
+        label: 'Nessun nuovo nodo allocato',
+        required: true,
+        hint: 'Riusa i nodi originali ricollegando solo i campi next.',
+      },
+      {
+        kind: 'no-aux-array',
+        label: 'Nessun array ausiliario',
+        required: true,
+        hint: 'Opera direttamente sui puntatori in spazio Θ(1).',
+      },
+    ],
+    quickChecks: [
+      {
+        id: 'EX1-10-q1',
+        prompt: 'Data la lista 4 → 9 → 1 → 6 → 8 → 2, quali liste vengono restituite?',
+        options: [
+          '(4 → 1 → 8,  9 → 6 → 2)',
+          '(9 → 6 → 2,  4 → 1 → 8)',
+          '(4 → 6 → 8,  9 → 1 → 2)',
+          '(4 → 9 → 1,  6 → 8 → 2)',
+        ],
+        correctIndex: 0,
+        explanation:
+          'Indici 0, 2, 4 corrispondono a 4, 1, 8; indici 1, 3, 5 corrispondono a 9, 6, 2.',
+      },
+      {
+        id: 'EX1-10-q2',
+        prompt:
+          'Su una lista di lunghezza dispari (es. 10 → 20 → 30), perché è fondamentale chiudere d.next = None (o gestirlo nel passo d.next = p.next)?',
+        options: [
+          'Perché altrimenti il nodo 20 continuerebbe a puntare a 30 condividendo la coda con la lista pari',
+          'Perché altrimenti la lista diventa circolare su 10',
+          'Perché il linguaggio non permette liste di lunghezza diversa',
+          'Per evitare la ricorsione di coda',
+        ],
+        correctIndex: 0,
+        explanation:
+          'Quando p avanza su 30, p.next è None quindi d.next = p.next imposta esattamente 20.next = None, staccando la coda della lista dispari.',
+      },
+    ],
+    solution: {
+      idea: 'Si mantengono le teste e le code correnti delle due sottoliste (p per gli indici pari, d per quelli dispari). A ogni iterazione p salta oltre d verso d.next, avanza, e d salta oltre il nuovo p verso p.next, terminando automaticamente entrambe le code su None.',
+      pseudocode: `def separa_pari_dispari(r):
+    # Lista vuota o con un solo elemento
+    if r is None or r.next is None:
+        return r, None
+    testa_p = r
+    testa_d = r.next
+    p = testa_p
+    d = testa_d
+    # Alterna il ricollegamento in una sola scansione
+    while d is not None and d.next is not None:
+        p.next = d.next
+        p = p.next
+        d.next = p.next
+        d = d.next
+    # Chiude l'ultimo nodo della lista pari (se d e' None, p.next e' gia' None)
+    p.next = None
+    return testa_p, testa_d`,
+      complexity: 'Θ(n) — ogni nodo della lista viene attraversato esattamente una volta.',
+      spaceComplexity: 'Θ(1) — usa solo quattro puntatori ausiliari (testa_p, testa_d, p, d).',
+    },
+    rubric: [
+      { id: 'r1', label: 'Ricollegamento in loco corretto senza allocazione di nodi', points: 5 },
+      {
+        id: 'r2',
+        label: 'Chiusura corretta delle code su lunghezze pari, dispari e n ≤ 1',
+        points: 2,
+      },
+      { id: 'r3', label: 'Analisi formale tempo Θ(n) e spazio Θ(1)', points: 3 },
+    ],
+  },
 ];

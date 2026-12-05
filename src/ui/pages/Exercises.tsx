@@ -583,6 +583,8 @@ export function Exercises(props: AppPageProps) {
     : undefined;
 
   const filtered = WRITTEN_EXERCISES.filter((e) => filterCat === 'all' || e.category === filterCat);
+  const part1Count = WRITTEN_EXERCISES.filter((e) => e.category === 'esercizio-1').length;
+  const part2Count = WRITTEN_EXERCISES.filter((e) => e.category === 'esercizio-2').length;
 
   return (
     <>
@@ -649,9 +651,9 @@ export function Exercises(props: AppPageProps) {
           <div class="tabs-bar no-print" role="group" aria-label="Filtra per tipologia">
             {(
               [
-                ['all', 'Tutti (10)'],
-                ['esercizio-1', 'Esercizio 1 · Array / Iterativi (5)'],
-                ['esercizio-2', 'Esercizio 2 · Ricorsione e ricorrenze (5)'],
+                ['all', `Tutti (${WRITTEN_EXERCISES.length})`],
+                ['esercizio-1', `Esercizio 1 · Array / Iterativi (${part1Count})`],
+                ['esercizio-2', `Esercizio 2 · Ricorsione e ricorrenze (${part2Count})`],
               ] as const
             ).map(([val, label]) => (
               <button

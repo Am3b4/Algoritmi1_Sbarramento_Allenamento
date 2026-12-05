@@ -90,6 +90,20 @@ describe('written exercise evaluator', () => {
     expect(byKind.get('no-mergesort')).toBe('fail');
     expect(byKind.get('is-recursive')).toBe('fail');
     expect(byKind.get('has-base-case')).toBe('fail');
+
+    const withHelperAndLeaf = `def verifica(r):
+    # controlla ricorsivamente tramite helper
+    def visita(nodo):
+        if nodo.is_leaf:
+            return True
+        return visita(nodo.figli[0])
+    return visita(r)`;
+
+    const helperRes = analizzaPseudocodice(withHelperAndLeaf, [
+      { kind: 'is-recursive', label: 'Ricorsiva', required: true, hint: 'Richiama sé stessa' },
+      { kind: 'has-base-case', label: 'Caso base', required: true, hint: 'Caso base' },
+    ]);
+    expect(helperRes.every((r) => r.status === 'pass')).toBe(true);
   });
 
   it('valuta quickChecks, compone simulazione Parte 2 e calcola voto scritto', () => {

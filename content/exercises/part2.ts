@@ -636,4 +636,684 @@ export const EXERCISES_PART2: readonly WrittenExercise[] = [
       },
     ],
   },
+  {
+    id: 'EX2-06',
+    category: 'esercizio-2',
+    topic: 'Alberi binari di ricerca (BST), propagazione dei limiti e analisi di complessità',
+    title: 'Verifica ricorsiva della proprietà di Albero Binario di Ricerca',
+    difficulty: 2,
+    points: 10,
+    statement:
+      'Dato un albero binario memorizzato tramite record e puntatori (chiave intera, fsin, fdes), progettare un algoritmo ricorsivo che verifichi se l’albero soddisfa la proprietà di Albero Binario di Ricerca (BST) con chiavi strettamente distinte: per ogni nodo con chiave x, tutte le chiavi del sottoalbero sinistro devono essere strettamente minori di x e tutte quelle del sottoalbero destro strettamente maggiori di x. Non usare variabili globali né allocare nuovi nodi.',
+    examples: [
+      {
+        input: 'Albero BST valido: 15(8(3, 12), 24(19, 30))',
+        output: 'True',
+        note: 'Ogni nodo rispetta l’intervallo imposto dai propri antenati.',
+      },
+      {
+        input: 'Albero non BST: 15(8(3, 17), 24(19, 30))',
+        output: 'False',
+        note: 'Il nodo 17 è > 8, ma si trova nel sottoalbero sinistro della radice 15 (17 ≥ 15).',
+      },
+    ],
+    trees: [
+      {
+        label: 'Albero BST valido',
+        notation: '15(8(3, 12), 24(19, 30))',
+        expected: 'True',
+      },
+      {
+        label: 'Violazione su antenato',
+        notation: '15(8(3, 17), 24(19, 30))',
+        expected: 'False',
+      },
+    ],
+    constraints: [
+      'Algoritmo ricorsivo, senza variabili globali né strutture ausiliarie lineari (es. lista in-order).',
+      'Complessità temporale Θ(n) nel caso peggiore e Θ(1) nel caso migliore.',
+      'Scrivere e discutere la relazione di ricorrenza nel caso peggiore.',
+    ],
+    hints: [
+      'Controllare solo r.fsin.chiave < r.chiave < r.fdes.chiave non basta: il nodo 17 nell’esempio 2 rispetta il padre 8 ma viola l’antenato 15.',
+      'Passa nei parametri ricorsivi l’intervallo aperto ammissibile (lim_inf, lim_sup), inizializzato a (None, None).',
+      'Scendendo a sinistra si restringe lim_sup = r.chiave; scendendo a destra si restringe lim_inf = r.chiave.',
+    ],
+    staticRules: [
+      {
+        kind: 'has-def',
+        label: 'Funzione definita con def',
+        required: true,
+        hint: 'Definisci la funzione ricorsiva con def ...',
+      },
+      {
+        kind: 'has-comments',
+        label: 'Pseudocodice commentato (#)',
+        required: false,
+        hint: 'Commenta il caso base e il controllo dell’intervallo (lim_inf, lim_sup).',
+      },
+      {
+        kind: 'no-global',
+        label: 'Nessuna variabile globale',
+        required: true,
+        hint: 'Propaghi i limiti tramite parametri invece di variabili globali.',
+      },
+      {
+        kind: 'no-new-node',
+        label: 'Nessun nuovo nodo allocato',
+        required: true,
+        hint: 'Non creare nuovi nodi durante la verifica.',
+      },
+      {
+        kind: 'is-recursive',
+        label: 'Chiama sé stessa ricorsivamente',
+        required: true,
+        hint: 'Richiama sé stessa su r.fsin e r.fdes aggiornando i limiti.',
+      },
+      {
+        kind: 'has-base-case',
+        label: 'Gestisce il caso base',
+        required: true,
+        hint: 'Restituisci True quando r is None.',
+      },
+    ],
+    quickChecks: [
+      {
+        id: 'EX2-06-q1',
+        prompt:
+          'Perché un controllo locale solo sui figli diretti (fsin < r < fdes) sbaglia sull’albero 15(8(3, 17), 24(19, 30))?',
+        options: [
+          'Perché 8 < 17 è vero localmente, ma 17 viola il vincolo 17 < 15 imposto dalla radice',
+          'Perché 19 è maggiore di 15',
+          'Perché l’albero non è completo',
+          'Perché mancano le foglie sul livello 3',
+        ],
+        correctIndex: 0,
+        explanation:
+          'Il confronto locale non rileva che un discendente destro di 8 (cioè 17) supera la chiave dell’antenato 15.',
+      },
+      {
+        id: 'EX2-06-q2',
+        prompt:
+          'Qual è la complessità temporale della funzione ricorsiva con limiti (lim_inf, lim_sup)?',
+        options: [
+          'Sempre Θ(log n)',
+          'Caso migliore Θ(1), caso peggiore Θ(n)',
+          'Caso migliore Θ(n), caso peggiore Θ(n²)',
+          'Sempre Θ(n log n)',
+        ],
+        correctIndex: 1,
+        explanation:
+          'Se una violazione si trova subito vicino alla radice termina in Θ(1); su un BST valido visita tutti gli n nodi esattamente una volta: Θ(n).',
+      },
+    ],
+    solution: {
+      naiveApproach:
+        'Calcolare ogni volta max(r.fsin) e min(r.fdes) a ogni nodo costa Θ(n²) su alberi sbilanciati; salvare la visita in-order in un array usa spazio Θ(n).',
+      idea: 'Visita ricorsiva in pre-order che trasmette verso il basso i limiti stretti (lim_inf, lim_sup) entro cui deve ricadere r.chiave, arrestandosi al primo nodo fuori intervallo.',
+      pseudocode: `def verifica_bst(r, lim_inf=None, lim_sup=None):
+    # Caso base: sottoalbero vuoto e' sempre un BST valido
+    if r is None:
+        return True
+    # Verifica rispetto ai limiti imposti dagli antenati
+    if lim_inf is not None and r.chiave <= lim_inf:
+        return False
+    if lim_sup is not None and r.chiave >= lim_sup:
+        return False
+    # Scendendo a sinistra si aggiorna il limite superiore, a destra quello inferiore
+    return verifica_bst(r.fsin, lim_inf, r.chiave) and verifica_bst(r.fdes, r.chiave, lim_sup)`,
+      recurrence: 'Caso peggiore: T(n) = T(k) + T(n − k − 1) + Θ(1), T(0) = Θ(1)',
+      recurrenceSteps:
+        'Nel caso peggiore (BST valido) ogni nodo esegue due confronti Θ(1) e visita entrambi i sottoalberi una volta: ∑ sui nodi dà Θ(n). Nel caso migliore (violazione su figlio diretto della radice) termina in Θ(1).',
+      complexity: 'Migliore Θ(1), peggiore Θ(n)',
+      spaceComplexity: 'Migliore Θ(1), peggiore Θ(h) ≤ Θ(n) sullo stack di ricorsione.',
+    },
+    rubric: [
+      {
+        id: 'r1',
+        label: 'Propagazione corretta dei limiti (lim_inf, lim_sup) senza global',
+        points: 5,
+      },
+      { id: 'r2', label: 'Gestione disuguaglianze strette (<= / >=) e caso base None', points: 2 },
+      { id: 'r3', label: 'Ricorrenza e analisi caso migliore Θ(1) / peggiore Θ(n)', points: 3 },
+    ],
+  },
+  {
+    id: 'EX2-07',
+    category: 'esercizio-2',
+    topic: 'Alberi AVL, fattore di bilanciamento e post-order in tempo lineare',
+    title: 'Verifica della proprietà di bilanciamento AVL in tempo Θ(n)',
+    difficulty: 2,
+    points: 10,
+    statement:
+      'Sia dato un albero binario di ricerca tramite record e puntatori (chiave, fsin, fdes). Progettare un algoritmo ricorsivo di costo temporale Θ(n) che verifichi se l’albero rispetta la proprietà di bilanciamento AVL, ovvero se per ogni nodo la differenza in valore assoluto tra l’altezza del sottoalbero sinistro e quella del sottoalbero destro è al più 1 (assumendo altezza 0 per il sottoalbero vuoto). Non usare variabili globali né allocare nuovi nodi.',
+    examples: [
+      {
+        input: 'Albero AVL valido: 14(7(3, 10(9, -)), 22(18, 28))',
+        output: 'True',
+        note: 'Le altezze dei sottoalberi sinistro e destro di 14 sono 3 e 2 (differenza 1).',
+      },
+      {
+        input: 'Albero sbilanciato: 14(7(3(1, -), -), 22)',
+        output: 'False',
+        note: 'Nel nodo 7 il sottoalbero sinistro ha altezza 2 e il destro 0 (differenza 2 > 1).',
+      },
+    ],
+    trees: [
+      {
+        label: 'AVL valido',
+        notation: '14(7(3, 10(9, -)), 22(18, 28))',
+        expected: 'True',
+      },
+      {
+        label: 'Non AVL (sbilanciato su 7)',
+        notation: '14(7(3(1, -), -), 22)',
+        expected: 'False',
+      },
+    ],
+    constraints: [
+      'Complessità temporale richiesta: Θ(n) (vietato ricalcolare l’altezza separatamente a ogni nodo).',
+      'Nessuna variabile globale né allocazione di nuovi nodi.',
+      'Scrivere l’equazione di ricorrenza e giustificare il costo Θ(n).',
+    ],
+    hints: [
+      'Chiamare altezza(r.fsin) e altezza(r.fdes) dentro ogni nodo porta a costo Θ(n²) su alberi degeneri.',
+      'In visita post-order fai restituire alla funzione (o a un helper ricorsivo) la coppia (bilanciato, altezza).',
+      'Nel nodo vuoto restituisci (True, 0); in un nodo interno verifica ok_sin and ok_des and abs(h_sin - h_des) <= 1.',
+    ],
+    staticRules: [
+      {
+        kind: 'has-def',
+        label: 'Funzione definita con def',
+        required: true,
+        hint: 'Definisci la funzione ricorsiva con def ...',
+      },
+      {
+        kind: 'has-comments',
+        label: 'Pseudocodice commentato (#)',
+        required: false,
+        hint: 'Commenta il caso base e il calcolo dell’altezza al ritorno.',
+      },
+      {
+        kind: 'no-global',
+        label: 'Nessuna variabile globale',
+        required: true,
+        hint: 'Propaga altezza e validità nel valore di ritorno.',
+      },
+      {
+        kind: 'no-new-node',
+        label: 'Nessun nuovo nodo allocato',
+        required: true,
+        hint: 'Non creare nuovi nodi.',
+      },
+      {
+        kind: 'is-recursive',
+        label: 'Chiama sé stessa ricorsivamente',
+        required: true,
+        hint: 'La funzione (o il suo helper) deve chiamare sé stessa sui figli.',
+      },
+      {
+        kind: 'has-base-case',
+        label: 'Gestisce il caso base (r is None)',
+        required: true,
+        hint: 'Restituisci (True, 0) per r is None.',
+      },
+    ],
+    quickChecks: [
+      {
+        id: 'EX2-07-q1',
+        prompt: 'Nell’albero 14(7(3(1, -), -), 22), quanto vale |h(sin) − h(des)| sul nodo 7?',
+        options: ['0', '1', '2', '3'],
+        correctIndex: 2,
+        explanation:
+          'Il sottoalbero sinistro di 7 è 3(1, -), che ha altezza 2; il sottoalbero destro è vuoto (altezza 0). Quindi |2 − 0| = 2 > 1.',
+      },
+      {
+        id: 'EX2-07-q2',
+        prompt:
+          'Che complessità si otterrebbe nel caso peggiore calcolando separatamente altezza(r.fsin) e altezza(r.fdes) a ogni nodo?',
+        options: ['Θ(n)', 'Θ(n log n)', 'Θ(n²)', 'Θ(2ⁿ)'],
+        correctIndex: 2,
+        explanation:
+          'Su un albero sbilanciato a catena la ricorrenza diventa T(n) = T(n − 1) + Θ(n) = Θ(n²).',
+      },
+    ],
+    solution: {
+      naiveApproach:
+        'Invocare una funzione altezza() indipendente a ciascun nodo produce T(n) = T(n − 1) + Θ(n) = Θ(n²) su alberi degeneri.',
+      idea: 'Una singola visita in post-order restituisce la coppia (is_avl, altezza): al ritorno dai due figli si hanno già entrambe le altezze in O(1), consentendo di verificare il bilanciamento in Θ(n) complessivo.',
+      pseudocode: `def verifica_avl(r):
+    # Helper post-order che restituisce (valido, altezza)
+    def visita(nodo):
+        if nodo is None:
+            return True, 0
+        ok_sin, h_sin = visita(nodo.fsin)
+        ok_des, h_des = visita(nodo.fdes)
+        diff = h_sin - h_des
+        ok = ok_sin and ok_des and (-1 <= diff <= 1)
+        h = 1 + (h_sin if h_sin > h_des else h_des)
+        return ok, h
+    ok, _ = visita(r)
+    return ok`,
+      recurrence: 'T(n) = T(n₁) + T(n₂) + Θ(1), con n₁ + n₂ = n − 1 e T(0) = Θ(1)',
+      recurrenceSteps:
+        'Ogni nodo viene visitato esattamente una volta con lavoro locale Θ(1) al ritorno dalle due chiamate sui figli: per somma su tutti gli n nodi, T(n) = Θ(n).',
+      complexity: 'Θ(n)',
+      spaceComplexity: 'Θ(h) nello stack di ricorsione (O(n) nel caso pessimo di albero degenere).',
+    },
+    rubric: [
+      { id: 'r1', label: 'Post-order con ritorno (ok, altezza) in unica visita Θ(n)', points: 5 },
+      {
+        id: 'r2',
+        label: 'Caso base corretto su None e differenza altezze |h_s − h_d| ≤ 1',
+        points: 2,
+      },
+      { id: 'r3', label: 'Ricorrenza e confronto con l’approccio Θ(n²)', points: 3 },
+    ],
+  },
+  {
+    id: 'EX2-08',
+    category: 'esercizio-2',
+    topic: 'Alberi binari di ricerca (BST), ricerca di intervallo con potatura',
+    title: 'Somma delle chiavi in un intervallo [a, b] in un BST con potatura',
+    difficulty: 2,
+    points: 10,
+    statement:
+      'Dato un Albero Binario di Ricerca (BST) memorizzato tramite record e puntatori (chiave intera, fsin, fdes) e due interi a ≤ b, progettare un algoritmo ricorsivo che restituisca la somma di tutte le chiavi dell’albero comprese nell’intervallo chiuso [a, b], evitando di esplorare i sottoalberi che per la proprietà BST non possono contenere valori nell’intervallo. Non usare variabili globali né strutture dati ausiliarie.',
+    examples: [
+      {
+        input: 'BST 20(10(4, 16(12, 18)), 35(25, 42)),  intervallo [11, 26]',
+        output: '91',
+        note: 'Le chiavi in [11, 26] sono 12, 16, 18, 20, 25: 12 + 16 + 18 + 20 + 25 = 91.',
+      },
+      {
+        input: 'Stesso BST con intervallo [21, 30]',
+        output: '25',
+        note: 'Poiché 20 < 21 si pota tutto il sottoalbero sinistro; poiché 35 > 30 si pota 42.',
+      },
+    ],
+    trees: [
+      {
+        label: 'Albero BST di esempio ([11, 26] → 91; [21, 30] → 25)',
+        notation: '20(10(4, 16(12, 18)), 35(25, 42))',
+        expected: '91 / 25',
+      },
+    ],
+    constraints: [
+      'Algoritmo ricorsivo senza variabili globali né allocazione di nuovi nodi.',
+      'Sfruttare la proprietà di ricerca per potare i rami fuori dall’intervallo [a, b].',
+      'Analizzare la complessità in funzione di n, dell’altezza h e del numero k di chiavi nell’intervallo.',
+    ],
+    hints: [
+      'Se r.chiave < a, tutte le chiavi in r.fsin sono < r.chiave < a: visita solo r.fdes!',
+      'Simmetricamente, se r.chiave > b, tutte le chiavi in r.fdes sono > b: visita solo r.fsin!',
+      'Solo quando a ≤ r.chiave ≤ b sommi r.chiave ai contributi di entrambi i sottoalberi.',
+    ],
+    staticRules: [
+      {
+        kind: 'has-def',
+        label: 'Funzione definita con def',
+        required: true,
+        hint: 'Definisci la funzione ricorsiva con def ...',
+      },
+      {
+        kind: 'has-comments',
+        label: 'Pseudocodice commentato (#)',
+        required: false,
+        hint: 'Commenta i tre casi rispetto ai margini a e b.',
+      },
+      {
+        kind: 'no-global',
+        label: 'Nessuna variabile globale',
+        required: true,
+        hint: 'Accumula la somma tramite i valori di ritorno.',
+      },
+      {
+        kind: 'no-new-node',
+        label: 'Nessun nuovo nodo allocato',
+        required: true,
+        hint: 'Non creare nodi né liste ausiliarie.',
+      },
+      {
+        kind: 'is-recursive',
+        label: 'Chiama sé stessa ricorsivamente',
+        required: true,
+        hint: 'Richiama sé stessa solo sui sottoalberi compatibili con [a, b].',
+      },
+      {
+        kind: 'has-base-case',
+        label: 'Gestisce il caso base (r is None)',
+        required: true,
+        hint: 'Restituisci 0 quando r is None.',
+      },
+    ],
+    quickChecks: [
+      {
+        id: 'EX2-08-q1',
+        prompt:
+          'Sul BST 20(10(4, 16(12, 18)), 35(25, 42)) con intervallo [21, 30], quanti nodi vengono visitati dall’algoritmo con potatura?',
+        options: ['3 (solo 20, 35, 25)', '5', '7', 'Tutti e 9 i nodi'],
+        correctIndex: 0,
+        explanation:
+          'Da 20 (< 21) scende solo a destra su 35; da 35 (> 30) scende solo a sinistra su 25; 25 è foglia (o chiama None). Nodi visitati: 20, 35, 25.',
+      },
+      {
+        id: 'EX2-08-q2',
+        prompt:
+          'In un BST bilanciato di altezza h = O(log n) con k chiavi nell’intervallo [a, b], qual è il costo dell’algoritmo con potatura?',
+        options: ['Θ(n²)', 'O(k)', 'O(log n + k)', 'Θ(n log n)'],
+        correctIndex: 2,
+        explanation:
+          'Si percorrono al più due cammini radice-foglia di bordo (O(h) = O(log n)) più i k nodi interni all’intervallo.',
+      },
+    ],
+    solution: {
+      naiveApproach:
+        'Visitare sempre tutto l’albero filtrando le chiavi in [a, b] costa Θ(n) anche quando nessuna chiave cade nell’intervallo.',
+      idea: 'Grazie all’ordinamento BST, se r.chiave < a si esclude il sottoalbero sinistro e si esplora solo r.fdes; se r.chiave > b si esclude r.fdes e si esplora solo r.fsin; altrimenti r.chiave rientra in [a, b] e si sommano r.chiave e i due rami.',
+      pseudocode: `def somma_intervallo(r, a, b):
+    # Caso base: sottoalbero vuoto
+    if r is None:
+        return 0
+    if r.chiave < a:
+        # Tutto il sottoalbero sinistro e' < a: si pota
+        return somma_intervallo(r.fdes, a, b)
+    if r.chiave > b:
+        # Tutto il sottoalbero destro e' > b: si pota
+        return somma_intervallo(r.fsin, a, b)
+    # r.chiave appartiene a [a, b]: visita entrambi i sottoalberi
+    return r.chiave + somma_intervallo(r.fsin, a, b) + somma_intervallo(r.fdes, a, b)`,
+      recurrence:
+        'Caso peggiore generale: T(n) = T(n₁) + T(n₂) + Θ(1); con potatura su h: O(h + k)',
+      recurrenceSteps:
+        'I nodi visitati si dividono in k nodi con chiave in [a, b] e al più 2h nodi sui due cammini di ricerca dei limiti a e b: costo O(h + k), ossia O(log n + k) su BST bilanciato e O(n) nel caso peggiore.',
+      complexity: 'O(h + k) — O(log n + k) su BST bilanciato, O(n) nel caso peggiore',
+      spaceComplexity: 'O(h) sullo stack delle chiamate ricorsive.',
+    },
+    rubric: [
+      {
+        id: 'r1',
+        label: 'Potatura corretta dei rami fuori intervallo (sinistro < a, destro > b)',
+        points: 5,
+      },
+      { id: 'r2', label: 'Somma corretta nel caso a ≤ r.chiave ≤ b e caso base None', points: 2 },
+      {
+        id: 'r3',
+        label: 'Analisi parametrica O(h + k) e confronto con visita completa',
+        points: 3,
+      },
+    ],
+  },
+  {
+    id: 'EX2-09',
+    category: 'esercizio-2',
+    topic: 'Alberi binari, trasformazione ricorsiva in-place in post-order',
+    title: 'Eliminazione ricorsiva dei nodi con un solo figlio (nodi semplici)',
+    difficulty: 2,
+    points: 10,
+    statement:
+      'Un nodo di un albero binario si dice semplice se possiede esattamente un figlio (solo il figlio sinistro oppure solo il figlio destro). Dato un albero binario memorizzato con record e puntatori (chiave, fsin, fdes), scrivere un algoritmo ricorsivo che elimini in loco dall’albero tutti i nodi semplici sostituendo ciascuno con il proprio unico figlio sopravvissuto, e restituisca la nuova radice. Non usare variabili globali né allocare nuovi nodi.',
+    examples: [
+      {
+        input: 'Albero 1: 10(5(-, 8(6, 9)), 20(15(-, 17), -))',
+        output: '10(8(6, 9), 17)',
+        note: 'I nodi semplici 5, 15 e 20 vengono eliminati; la catena 20 → 15 → 17 collassa direttamente in 17.',
+      },
+      {
+        input: 'Albero 2: 4(2(1, -), 9(6, 12))',
+        output: '4(1, 9(6, 12))',
+      },
+    ],
+    trees: [
+      {
+        label: 'Albero 1 (risultato: 10(8(6, 9), 17))',
+        notation: '10(5(-, 8(6, 9)), 20(15(-, 17), -))',
+        expected: '10(8(6, 9), 17)',
+      },
+      {
+        label: 'Albero 2 (risultato: 4(1, 9(6, 12)))',
+        notation: '4(2(1, -), 9(6, 12))',
+        expected: '4(1, 9(6, 12))',
+      },
+    ],
+    constraints: [
+      'Algoritmo ricorsivo in loco: nessuna variabile globale e nessun nuovo nodo allocato.',
+      'Complessità temporale Θ(n) (gestire anche catene consecutive di nodi semplici in una sola passata).',
+      'Scrivere e risolvere l’equazione di ricorrenza nel caso generale.',
+    ],
+    hints: [
+      'Opera in post-order: prima trasforma ricorsivamente r.fsin e r.fdes assegnando i risultati di ritorno.',
+      'Solo dopo aver aggiornato r.fsin e r.fdes controlla se r ha esattamente un figlio.',
+      'Se r.fsin is None and r.fdes is not None restituisci r.fdes; se r.fdes is None and r.fsin is not None restituisci r.fsin; altrimenti restituisci r.',
+    ],
+    staticRules: [
+      {
+        kind: 'has-def',
+        label: 'Funzione definita con def',
+        required: true,
+        hint: 'Definisci la funzione ricorsiva con def ...',
+      },
+      {
+        kind: 'has-comments',
+        label: 'Pseudocodice commentato (#)',
+        required: false,
+        hint: 'Commenta la semplificazione in post-order e i due casi di nodo semplice.',
+      },
+      {
+        kind: 'no-global',
+        label: 'Nessuna variabile globale',
+        required: true,
+        hint: 'Aggiorna i figli tramite valore di ritorno.',
+      },
+      {
+        kind: 'no-new-node',
+        label: 'Nessun nuovo nodo allocato',
+        required: true,
+        hint: 'Riusa i nodi esistenti senza chiamare Nodo().',
+      },
+      {
+        kind: 'is-recursive',
+        label: 'Chiama sé stessa ricorsivamente',
+        required: true,
+        hint: 'Richiama sé stessa su r.fsin e r.fdes.',
+      },
+      {
+        kind: 'has-base-case',
+        label: 'Gestisce il caso base (r is None)',
+        required: true,
+        hint: 'Restituisci None se r is None.',
+      },
+    ],
+    quickChecks: [
+      {
+        id: 'EX2-09-q1',
+        prompt:
+          'Applicando la funzione ad Albero 1 = 10(5(-, 8(6, 9)), 20(15(-, 17), -)), quale albero si ottiene?',
+        options: ['10(8(6, 9), 17)', '10(8(6, 9), 15(-, 17))', '10(5(-, 8(6, 9)), 17)', '8(6, 9)'],
+        correctIndex: 0,
+        explanation:
+          'Sia 5 sia i nodi della catena 20 → 15 hanno un solo figlio e vengono contratti dal basso verso l’alto.',
+      },
+      {
+        id: 'EX2-09-q2',
+        prompt:
+          'Perché è preferibile effettuare la contrazione in post-order anziché prima di scendere nei figli?',
+        options: [
+          'Perché in post-order le catene consecutive di nodi semplici (come 20 → 15 → 17) si riducono automaticamente in una sola passata Θ(n)',
+          'Perché il pre-order richiede spazio Θ(n²)',
+          'Perché le foglie hanno due figli',
+          'Perché altrimenti cambia il valore delle chiavi',
+        ],
+        correctIndex: 0,
+        explanation:
+          'Aggiornando prima r.fsin e r.fdes, quando la ricorsione risale al nodo r l’intero sottoalbero è già privo di nodi semplici e r riceve direttamente il discendente superstite.',
+      },
+    ],
+    solution: {
+      idea: 'Visita in post-order: si semplificano prima r.fsin e r.fdes; poi, se r ha esattamente un figlio non nullo, si restituisce quel figlio saltando r; se r è foglia o ha due figli, lo si conserva.',
+      pseudocode: `def rimuovi_semplici(r):
+    # Caso base: sottoalbero vuoto
+    if r is None:
+        return None
+    # Semplifica ricorsivamente i due sottoalberi (post-order)
+    r.fsin = rimuovi_semplici(r.fsin)
+    r.fdes = rimuovi_semplici(r.fdes)
+    # Se r ha esattamente un figlio, lo sostituisce con quel figlio
+    if r.fsin is None and r.fdes is not None:
+        return r.fdes
+    if r.fdes is None and r.fsin is not None:
+        return r.fsin
+    # Foglia (0 figli) oppure nodo con 2 figli: resta nell'albero
+    return r`,
+      recurrence: 'T(n) = T(n₁) + T(n₂) + Θ(1), con n₁ + n₂ = n − 1 e T(0) = Θ(1)',
+      recurrenceSteps:
+        'Ogni nodo viene visitato esattamente una volta con lavoro costante Θ(1) dopo il ritorno dai figli: la somma su tutti gli n nodi è Θ(n).',
+      complexity: 'Θ(n)',
+      spaceComplexity: 'Θ(h) sullo stack di ricorsione (O(n) nel caso pessimo).',
+    },
+    rubric: [
+      { id: 'r1', label: 'Ricorsione post-order con aggiornamento di r.fsin e r.fdes', points: 5 },
+      {
+        id: 'r2',
+        label: 'Distinzione corretta tra 0 figli (foglia), 1 figlio (semplice) e 2 figli',
+        points: 2,
+      },
+      { id: 'r3', label: 'Ricorrenza e analisi Θ(n) con giustificazione delle catene', points: 3 },
+    ],
+  },
+  {
+    id: 'EX2-10',
+    category: 'esercizio-2',
+    topic: 'B-Alberi, verifica strutturale delle foglie e analisi in funzione di n e t',
+    title: 'Verifica dello stesso livello per tutte le foglie di un B-albero',
+    difficulty: 3,
+    points: 10,
+    statement:
+      'Sia dato un B-albero di grado minimo t ≥ 2 memorizzato tramite nodi dotati dei campi chiavi (lista ordinata di chiavi), figli (lista dei puntatori ai figli) e is_leaf (booleano). Progettare un algoritmo ricorsivo che verifichi se tutte le foglie dell’albero si trovano esattamente alla stessa profondità, restituendo la coppia (ok, altezza) in tempo O(n / t), dove n è il numero complessivo di chiavi nell’albero. Non usare variabili globali né allocare nuovi nodi.',
+    examples: [
+      {
+        input: 'Radice [20, 40] (is_leaf=False) con 3 foglie [5, 10], [30], [50, 60]',
+        output: '(True, 1)',
+        note: 'Tutte le foglie si trovano a profondità 1 rispetto alla radice.',
+      },
+      {
+        input:
+          'Radice [20] con figlio sinistro foglia [10] e figlio destro interno [30] avente foglie [25] e [35]',
+        output: '(False, 2)',
+        note: 'Il ramo sinistro ha altezza 0 (profondità 1), quello destro ha altezza 1 (profondità 2).',
+      },
+    ],
+    constraints: [
+      'Algoritmo ricorsivo senza variabili globali né nuovi nodi.',
+      'Complessità temporale O(n / t) in funzione del numero di chiavi n e del grado minimo t.',
+      'Dimostrare formalmente perché il numero totale di nodi visitati è O(n / t).',
+    ],
+    hints: [
+      'Un sottoalbero foglia (r.is_leaf == True) è valido per definizione e ha altezza 0.',
+      'In un nodo interno, richiama la funzione su ogni figlio c ∈ r.figli: tutti i figli devono essere validi e avere la stessa altezza h_ref.',
+      'Poiché ogni nodo diverso dalla radice contiene almeno t − 1 chiavi, il numero totale N di nodi soddisfa N ≤ 1 + (n − 1)/(t − 1) = O(n / t).',
+    ],
+    staticRules: [
+      {
+        kind: 'has-def',
+        label: 'Funzione definita con def',
+        required: true,
+        hint: 'Definisci la funzione ricorsiva con def ...',
+      },
+      {
+        kind: 'has-comments',
+        label: 'Pseudocodice commentato (#)',
+        required: false,
+        hint: 'Commenta il caso base is_leaf e il confronto di profondità fra i figli.',
+      },
+      {
+        kind: 'no-global',
+        label: 'Nessuna variabile globale',
+        required: true,
+        hint: 'Non usare variabili globali.',
+      },
+      {
+        kind: 'no-new-node',
+        label: 'Nessun nuovo nodo allocato',
+        required: true,
+        hint: 'Non creare nuovi nodi.',
+      },
+      {
+        kind: 'is-recursive',
+        label: 'Chiama sé stessa ricorsivamente',
+        required: true,
+        hint: 'Itera sui figli c in r.figli richiamando sé stessa.',
+      },
+      {
+        kind: 'has-base-case',
+        label: 'Gestisce i casi base (None / is_leaf)',
+        required: true,
+        hint: 'Gestisci r is None e r.is_leaf.',
+      },
+    ],
+    quickChecks: [
+      {
+        id: 'EX2-10-q1',
+        prompt:
+          'Perché visitare una sola volta ogni nodo di un B-albero con n chiavi e grado minimo t ≥ 2 ha costo temporale O(n / t)?',
+        options: [
+          'Perché ogni nodo diverso dalla radice contiene almeno t − 1 chiavi, quindi ci sono O(n / t) nodi e ogni nodo effettua lavoro proporzionale ai propri figli',
+          'Perché si visita solo il primo figlio di ogni nodo',
+          'Perché l’altezza del B-albero è Θ(n / t)',
+          'Perché ogni nodo contiene esattamente t² chiavi',
+        ],
+        correctIndex: 0,
+        explanation:
+          'Con almeno t − 1 chiavi per nodo (esclusa la radice), il numero totale di nodi N è O(n / t); la somma del numero di figli su tutti i nodi è N − 1 = O(n / t).',
+      },
+      {
+        id: 'EX2-10-q2',
+        prompt:
+          'Cosa restituisce verifica_livello_foglie su radice [20] con figlio sinistro foglia [10] e figlio destro interno [30] avente foglie [25] e [35]?',
+        options: ['(True, 1)', '(True, 2)', '(False, 1)', '(False, 2)'],
+        correctIndex: 3,
+        explanation:
+          'Il figlio sinistro restituisce (True, 0), il figlio destro restituisce (True, 1): le altezze differiscono (ok = False) e l’altezza massima del sottoalbero è 1 + 1 = 2.',
+      },
+    ],
+    solution: {
+      idea: 'Visita ricorsiva post-order sui figli di ogni nodo: una foglia restituisce (True, 0); un nodo interno verifica che tutti i figli siano validi e abbiano tutti la stessa altezza h_ref, restituendo infine (ok_tot, h_max + 1).',
+      pseudocode: `def verifica_livello_foglie(r):
+    # Albero vuoto
+    if r is None:
+        return True, -1
+    # Caso base foglia: altezza 0
+    if r.is_leaf:
+        return True, 0
+    ok_tot = True
+    h_ref = None
+    h_max = 0
+    # Controlla ricorsivamente tutti i figli del nodo interno
+    for c in r.figli:
+        ok_c, h_c = verifica_livello_foglie(c)
+        if not ok_c:
+            ok_tot = False
+        if h_ref is None:
+            h_ref = h_c
+        elif h_c != h_ref:
+            ok_tot = False
+        if h_c > h_max:
+            h_max = h_c
+    return ok_tot, h_max + 1`,
+      recurrence: 'T(N) = ∑_{c ∈ r.figli} T(N_c) + Θ(|r.figli|), con N = numero di nodi',
+      recurrenceSteps:
+        'Sommando su tutti gli N nodi dell’albero, ogni arco padre-figlio è attraversato una volta: T(N) = Θ(N). Poiché in un B-albero di grado minimo t ≥ 2 ogni nodo diverso dalla radice ha almeno t − 1 chiavi, N ≤ 1 + (n − 1)/(t − 1) = O(n / t).',
+      complexity: 'O(n / t)',
+      spaceComplexity: 'O(log_t n) sullo stack delle chiamate ricorsive.',
+    },
+    rubric: [
+      {
+        id: 'r1',
+        label: 'Ricorsione sui figli con ritorno (ok, altezza) e caso base is_leaf',
+        points: 5,
+      },
+      { id: 'r2', label: 'Verifica coerenza di tutti i figli e calcolo h_max + 1', points: 2 },
+      { id: 'r3', label: 'Dimostrazione formale N = O(n / t) e costo O(n / t)', points: 3 },
+    ],
+  },
 ];

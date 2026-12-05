@@ -26,9 +26,9 @@ Applicazione web statica (SPA / PWA offline) per prepararsi alla prova scritta d
 - Pulsante **Segnala un errore** sotto la spiegazione per aprire una issue su GitHub precompilata con ID e tipo della domanda.
 
 ### 3. Esercizi scritti Parte 2 e Simulazione completa (`#/esercizi`)
-- **10 esercizi originali** calibrati sul formato reale della Parte 2:
-  - **5 di Tipo 1 (Strutture dati)**: alberi BST, AVL, Rosso-Neri, heap binari, tabelle hash e ordinamento lineare.
-  - **5 di Tipo 2 (Progettazione di algoritmi)**: algoritmi ricorsivi, divide-et-impera e programmazione dinamica su array e alberi, con relazione di ricorrenza e analisi di complessità.
+- **20 esercizi originali** calibrati sul formato reale della Parte 2 e sulle lezioni del corso:
+  - **10 di Tipo 1 (Array, strutture dati e algoritmi iterativi)**: scansioni a spazio costante, fusione multipla ad albero, HeapSort e due indici, varianti Insertion Sort, partizionamento a tre vie, ricerca binaria su intervalli, Counting Sort stabile, sottosequenze crescenti, Min-Heap (`k` minimi) e manipolazione in-place di liste.
+  - **10 di Tipo 2 (Ricorsione su alberi/liste e ricorrenze)**: visite su alberi binari, BST, AVL e B-alberi, eliminazione di nodi semplici, potatura di ricerca, differenza e filtraggio ricorsivo su liste concatenate, equazioni di ricorrenza e metodo iterativo.
 - Editor di pseudocodice/Python, alberi SVG e **aiuti progressivi a 3 livelli** (approccio, struttura dati / schema ricorsivo, trappole di complessità) prima di mostrare la soluzione.
 - **Correzione a 3 livelli**:
   1. **Controlli statici automatici** su pseudocodice e complessità dichiarata (`analizzaPseudocodice`).
@@ -55,7 +55,7 @@ Algo1/
 ├── content/
 │   ├── topics.ts           # Tassonomia delle 15 lezioni
 │   ├── theory/             # Registro schede di teoria (scoperta automatica L01.md … L15.md)
-│   └── exercises/          # 10 esercizi scritti Parte 2 (Tipo 1 e Tipo 2) + test di verifica
+│   └── exercises/          # 20 esercizi scritti Parte 2 (Tipo 1 e Tipo 2) + test di verifica
 ├── src/
 │   ├── engine/             # Motori puri: types, date-utils, rng, scoring, selection, stats,
 │   │                       # tree-parser, content-parser, written, theory
