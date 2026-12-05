@@ -1,4 +1,4 @@
-// Tassonomia delle 15 lezioni del corso (allineata a dati/indice.json).
+// Tassonomia delle 16 lezioni del corso (allineata a dati/indice.json + L16 B-Alberi).
 export interface TopicDef {
   id: string;
   lezione: number;
@@ -146,5 +146,14 @@ export const TOPICS: TopicDef[] = [
     tipi: 14,
     alta: 0,
     aperte: 1,
+  },
+  {
+    id: 'strutture-dati.b-alberi',
+    lezione: 16,
+    label: 'B-Alberi',
+    area: 'strutture-dati',
+    tipi: 0,
+    alta: 0,
+    aperte: 0,
   },
 ];

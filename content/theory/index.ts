@@ -2,7 +2,7 @@ import type { TheorySheet } from '../../src/engine/theory';
 import { TOPICS } from '../topics';
 
 /**
- * Scopre automaticamente le schede Markdown `content/theory/L01.md` ... `L15.md`
+ * Scopre automaticamente le schede Markdown `content/theory/L01.md` ... `L16.md`
  * abbinandole ai metadati in `content/topics.ts`.
  * Importare questo modulo solo da componenti/pagine lazy per non appesantire il bundle iniziale.
  */

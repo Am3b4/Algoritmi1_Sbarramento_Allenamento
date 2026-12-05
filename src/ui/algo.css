@@ -962,6 +962,64 @@
   background: var(--bg);
 }
 
+/* Schede di teoria Markdown */
+.theory-body h2 {
+  margin-top: 26px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--border);
+}
+
+.theory-body h2:first-child {
+  margin-top: 0;
+}
+
+.theory-body h3 {
+  margin-top: 18px;
+}
+
+.theory-body pre {
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg);
+  overflow-x: auto;
+  font-family: var(--mono);
+  font-size: 0.92rem;
+  line-height: 1.5;
+}
+
+.theory-body blockquote {
+  margin: 14px 0;
+  padding: 10px 14px;
+  border-left: 4px solid var(--accent);
+  border-radius: 0 var(--radius) var(--radius) 0;
+  background: var(--bg);
+}
+
+.theory-body blockquote p:last-child {
+  margin-bottom: 0;
+}
+
+.theory-body table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 12px 0;
+  font-size: 0.95rem;
+}
+
+.theory-body th,
+.theory-body td {
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  text-align: left;
+  vertical-align: top;
+}
+
+.theory-body th {
+  background: var(--bg);
+  font-weight: 700;
+}
+
 @media print {
   .exam-bar,
   .exam-grid,

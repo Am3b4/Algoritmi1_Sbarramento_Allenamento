@@ -38,7 +38,7 @@ Applicazione web statica (SPA / PWA offline) per prepararsi alla prova scritta d
 
 ### 4. Ripasso spaziato, Teoria, Statistiche e PWA Offline
 - **Ripasso errori (`#/ripasso`)**: sessione rapida da 10 domande — fino a 6 dalla coda spaziata Leitner a 3 caselle (`1 → 3 → 7` giorni per errori, risposte in bianco e aperte `< 2`) e le restanti dai tipi con rendimento più basso.
-- **Teoria (`#/teoria`)**: indice delle 15 lezioni con ricerca full-text, filtri per area, ancore stabili e pannello laterale `TheoryDrawer` consultabile dopo la risposta senza perdere il contesto (predisposto per `content/theory/L01.md`…`L15.md`).
+- **Teoria (`#/teoria`)**: **16 schede complete** per le lezioni `L01`–`L16` (asintotica, ricorrenze, ordinamenti, Min-Heap, liste, pile/code, alberi, hash, ABR/BST, AVL e B-alberi) con ricerca full-text, filtri per area, ancore stabili e pannello laterale `TheoryDrawer` consultabile direttamente dalle domande.
 - **Statistiche & Backup (`#/statistiche`)**: grafico SVG dell'andamento delle simulazioni, diagnostica *Dove sbaglio?* (per lezione, argomento e tipo), classifica trappole *Come sbaglio?*, tempo medio, saldo risposte incerte, storico esercizi scritti Parte 2 e export/import completo in JSON (deduplicato e retrocompatibile con il formato `algo1-allenamento` v1).
 - **PWA Offline & Accessibilità avanzata**: Service Worker generato al build per l'uso 100% offline su `/Algoritmi1_Sbarramento_Allenamento/`, temi **Sistema / Chiaro / Scuro**, pannello **Accessibilità** (scala testo `100% / 112% / 125%`, modalità **Alto contrasto WCAG AAA ≥ 7:1**, **Lettura facilitata DSA**, supporto `prefers-contrast: more`, `forced-colors` e `prefers-reduced-motion`) e scorciatoie da tastiera (`1`–`4` / `a`–`d`, `Invio` / `Ctrl+Invio`, `←` `→`, `Alt+←/→`, `?`, `Esc`).
 
@@ -53,8 +53,8 @@ Algo1/
 ├── dati/                   # Catalogo dei 230 tipi di domanda (indice.json e schema.json)
 ├── domande/                # 1325 domande validate, un file per lezione (L01.json … L15.json)
 ├── content/
-│   ├── topics.ts           # Tassonomia delle 15 lezioni
-│   ├── theory/             # Registro schede di teoria (scoperta automatica L01.md … L15.md)
+│   ├── topics.ts           # Tassonomia delle 16 lezioni (L01–L16)
+│   ├── theory/             # 16 schede di teoria (L01.md … L16.md) + test di integrità
 │   └── exercises/          # 20 esercizi scritti Parte 2 (Tipo 1 e Tipo 2) + test di verifica
 ├── src/
 │   ├── engine/             # Motori puri: types, date-utils, rng, scoring, selection, stats,

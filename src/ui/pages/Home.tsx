@@ -44,7 +44,7 @@ export function Home(props: AppPageProps) {
     {
       route: 'teoria',
       title: 'Teoria',
-      text: 'Schede sintetiche per le 15 lezioni (predisposte per le dispense del corso).',
+      text: '16 schede di teoria (L01–L16, inclusi B-alberi) con ricerca, ancore e pannello rapido.',
     },
     {
       route: 'esercizi',
