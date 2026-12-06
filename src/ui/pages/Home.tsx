@@ -1,10 +1,11 @@
 import { formatData, numeroIt, percento, voto } from '../../engine/date-utils';
 import { durataSimulazioneSecondi } from '../../engine/scoring';
 import { inScadenza } from '../../engine/selection';
-import { riepilogoAndamento, tipiDeboli } from '../../engine/stats';
+import { backupScaduto, prontezzaEsame, riepilogoAndamento, tipiDeboli } from '../../engine/stats';
 import { EXAM_RULES, type CatalogIndex } from '../../engine/types';
 import type { Archive } from '../../storage/archive';
 import { startTrainingSession } from '../app-data';
+import { Countdown } from '../components/Countdown';
 import { href, type RouteId } from '../router';
 
 export interface AppPageProps {
@@ -17,23 +18,41 @@ export function Home(props: AppPageProps) {
   const { catalog, archive } = props;
   const tentativi = archive.tentativi();
   const andamento = riepilogoAndamento(archive.simulazioni());
-  const scadute = inScadenza(catalog, tentativi).length;
+  const prontezza = prontezzaEsame(catalog, tentativi);
+  const scadute = inScadenza(catalog, tentativi, new Date(), {
+    dismissedIds: archive.reviewDismissed(),
+    resetAfter: archive.reviewResetAt(),
+  }).length;
   const deboli = tipiDeboli(catalog, tentativi, 3);
   const inCorso = archive.sessioneInCorso();
   const imp = archive.impostazioni();
   const minutiEffettivi = Math.round(durataSimulazioneSecondi(imp.minuti, imp.dsaExtraTime) / 60);
+  const preferitiCount = archive.preferiti().length;
+  const showBackupDue = backupScaduto(tentativi.length, archive.lastExportAt());
 
-  const cards: { route: RouteId; title: string; text: string; badge?: string }[] = [
+  const cards: {
+    route: RouteId;
+    params?: string[];
+    title: string;
+    text: string;
+    badge?: string;
+  }[] = [
+    {
+      route: 'allenamento',
+      title: 'Allenamento mirato',
+      text: 'Scegli lezioni, argomenti o tipi. Senza tempo, con la spiegazione dopo ogni risposta.',
+    },
+    {
+      route: 'allenamento',
+      params: ['sprint'],
+      title: 'Sprint lampo',
+      text: '10 domande veloci sulle tue 3 tipologie più deboli.',
+    },
     {
       route: 'simulazione',
       title: 'Simulazione',
       text: `Come il test vero: 14 domande a risposta multipla e una aperta, ${minutiEffettivi} minuti.`,
       badge: imp.dsaExtraTime ? 'DSA +30%' : undefined,
-    },
-    {
-      route: 'allenamento',
-      title: 'Allenamento mirato',
-      text: 'Scegli lezioni, argomenti o tipi. Senza tempo, con la spiegazione dopo ogni risposta.',
     },
     {
       route: 'ripasso',
@@ -54,7 +73,13 @@ export function Home(props: AppPageProps) {
     {
       route: 'statistiche',
       title: 'Statistiche e backup',
-      text: 'Stai migliorando? Dove sbagli? Come sbagli? Durata prova ed esportazione JSON.',
+      text: 'Prontezza, heatmap, punti deboli, durata prova ed esportazione JSON.',
+    },
+    {
+      route: 'preferiti',
+      title: 'Preferiti',
+      text: 'Le domande salvate con ☆ da rivedere prima dello sbarramento.',
+      badge: preferitiCount > 0 ? `${preferitiCount}` : undefined,
     },
   ];
 
@@ -67,35 +92,63 @@ export function Home(props: AppPageProps) {
         {EXAM_RULES.soglia} su {EXAM_RULES.massimo}.
       </p>
 
+      <Countdown archive={archive} />
+
       {inCorso && (
         <a class="banner-link" href={href('simulazione')}>
           <strong>Hai una simulazione in corso.</strong> Il tempo continua a scorrere: riprendila →
         </a>
       )}
 
-      {andamento ? (
+      {showBackupDue && (
+        <p class="notice" role="status">
+          I dati sono salvati solo in questo browser:{' '}
+          <a href={href('statistiche')}>esporta un backup</a> (l’ultimo ha più di 14 giorni o non
+          c’è).
+        </p>
+      )}
+
+      {andamento || prontezza ? (
         <section class="kpi-grid" aria-label="I tuoi risultati">
-          <div class="kpi-box">
-            <div class="kpi-label">Ultima simulazione</div>
-            <div class="kpi-value">
-              {voto(andamento.ultimo.punteggio)}/{EXAM_RULES.massimo}
+          {andamento && (
+            <>
+              <div class="kpi-box">
+                <div class="kpi-label">Ultima simulazione</div>
+                <div class="kpi-value">
+                  {voto(andamento.ultimo.punteggio)}/{EXAM_RULES.massimo}
+                </div>
+                <div class="kpi-note">
+                  {andamento.ultimo.punteggio >= EXAM_RULES.soglia
+                    ? '✓ Superata'
+                    : '✗ Non superata'}{' '}
+                  · {formatData(andamento.ultimo.quando)}
+                </div>
+              </div>
+              <div class="kpi-box">
+                <div class="kpi-label">
+                  {andamento.quanteInMedia > 1
+                    ? `Media delle ultime ${andamento.quanteInMedia}`
+                    : 'Media'}
+                </div>
+                <div class="kpi-value">{numeroIt(andamento.mediaUltime)}</div>
+                <div class="kpi-note">
+                  {percento(andamento.superate)} superate su {andamento.numero}
+                </div>
+              </div>
+            </>
+          )}
+          {prontezza && (
+            <div class="kpi-box">
+              <div class="kpi-label">Prontezza stimata</div>
+              <div class="kpi-value">
+                {numeroIt(prontezza.punteggioStimato)}/{EXAM_RULES.massimo}
+              </div>
+              <div class="kpi-note">
+                {prontezza.sufficiente ? '✓ Sopra soglia' : 'Sotto soglia'} ·{' '}
+                {percento(prontezza.accuratezza)} su {prontezza.campione}
+              </div>
             </div>
-            <div class="kpi-note">
-              {andamento.ultimo.punteggio >= EXAM_RULES.soglia ? '✓ Superata' : '✗ Non superata'} ·{' '}
-              {formatData(andamento.ultimo.quando)}
-            </div>
-          </div>
-          <div class="kpi-box">
-            <div class="kpi-label">
-              {andamento.quanteInMedia > 1
-                ? `Media delle ultime ${andamento.quanteInMedia}`
-                : 'Media'}
-            </div>
-            <div class="kpi-value">{numeroIt(andamento.mediaUltime)}</div>
-            <div class="kpi-note">
-              {percento(andamento.superate)} superate su {andamento.numero}
-            </div>
-          </div>
+          )}
           <div class="kpi-box">
             <div class="kpi-label">Ripasso di oggi</div>
             <div class="kpi-value">{scadute}</div>
@@ -113,8 +166,8 @@ export function Home(props: AppPageProps) {
 
       <ul class="cards">
         {cards.map((c) => (
-          <li key={c.route}>
-            <a class="card" href={href(c.route)}>
+          <li key={`${c.route}-${c.title}`}>
+            <a class="card" href={href(c.route, ...(c.params ?? []))}>
               <strong>
                 {c.title}
                 {c.badge && <span class="card-badge">{c.badge}</span>}

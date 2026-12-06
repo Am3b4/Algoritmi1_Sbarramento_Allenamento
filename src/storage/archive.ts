@@ -27,6 +27,11 @@ const META_KEYS = {
   writtenAttempts: 'writtenAttempts',
   impostazioni: 'impostazioni',
   sessione: 'sessione',
+  preferiti: 'preferiti',
+  reviewDismissed: 'reviewDismissed',
+  reviewResetAt: 'reviewResetAt',
+  examDate: 'examDate',
+  lastExportAt: 'lastExportAt',
   migratedLegacy: 'migratedLegacyV1',
 } as const;
 
@@ -46,6 +51,8 @@ export interface SessioneSimulazione {
   inizio: number;
   scadenza: number;
   durata: number;
+  seed?: number;
+  condivisa?: boolean;
 }
 
 export interface WrittenAttemptRecord {
@@ -65,6 +72,7 @@ export interface BackupPayload {
   tentativi: Tentativo[];
   simulazioni: SimulazioneRecord[];
   writtenAttempts?: WrittenAttemptRecord[];
+  preferiti?: string[];
   impostazioni: ImpostazioniUtente;
 }
 
@@ -79,6 +87,19 @@ export interface Archive {
   writtenAttempts(): readonly WrittenAttemptRecord[];
   impostazioni(): ImpostazioniUtente;
   sessioneInCorso(): SessioneSimulazione | null;
+  preferiti(): readonly string[];
+  isPreferito(id: string): boolean;
+  togglePreferito(id: string): Promise<boolean>;
+  rimuoviPreferito(id: string): Promise<void>;
+  reviewDismissed(): ReadonlySet<string>;
+  reviewResetAt(): string | null;
+  rimuoviDalRipasso(idDomanda: string): Promise<void>;
+  azzeraRipasso(): Promise<void>;
+  eliminaSimulazione(sessione: string): Promise<void>;
+  examDate(): string;
+  salvaExamDate(iso: string): Promise<void>;
+  lastExportAt(): string | null;
+  segnaEsportazione(): Promise<void>;
   subscribe(fn: () => void): () => void;
   aggiungiTentativi(nuovi: readonly Tentativo[]): Promise<void>;
   tentativiDi(sessione: string): Tentativo[];
@@ -90,6 +111,7 @@ export interface Archive {
   cancellaSessione(): Promise<void>;
   esporta(): BackupPayload;
   importa(raw: unknown): Promise<{ tentativi: number; simulazioni: number }>;
+  azzeraStatistiche(): Promise<void>;
   azzera(): Promise<void>;
 }
 
@@ -199,6 +221,23 @@ export async function createArchive(
   let impostazioniState = sanitizeImpostazioni(await store.get('meta', META_KEYS.impostazioni));
   let sessioneState: SessioneSimulazione | null =
     (await store.get<SessioneSimulazione>('meta', META_KEYS.sessione)) ?? null;
+  const rawPreferiti = await store.get<unknown>('meta', META_KEYS.preferiti);
+  let preferitiList: string[] = Array.isArray(rawPreferiti)
+    ? [...new Set(rawPreferiti.filter((x): x is string => typeof x === 'string' && x.length > 0))]
+    : [];
+  const rawDismissed = await store.get<unknown>('meta', META_KEYS.reviewDismissed);
+  const dismissedSet = new Set<string>(
+    Array.isArray(rawDismissed)
+      ? rawDismissed.filter((x): x is string => typeof x === 'string' && x.length > 0)
+      : [],
+  );
+  const rawResetAt = await store.get<unknown>('meta', META_KEYS.reviewResetAt);
+  let reviewResetAtState: string | null = typeof rawResetAt === 'string' ? rawResetAt : null;
+  const rawExamDate = await store.get<unknown>('meta', META_KEYS.examDate);
+  let examDateState =
+    typeof rawExamDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(rawExamDate) ? rawExamDate : '';
+  const rawLastExport = await store.get<unknown>('meta', META_KEYS.lastExportAt);
+  let lastExportState: string | null = typeof rawLastExport === 'string' ? rawLastExport : null;
 
   const alreadyMigrated = await store.get<boolean>('meta', META_KEYS.migratedLegacy);
   if (!alreadyMigrated) {
@@ -328,6 +367,72 @@ export async function createArchive(
     sessioneInCorso() {
       return sessioneState ? structuredClone(sessioneState) : null;
     },
+    preferiti() {
+      return preferitiList;
+    },
+    isPreferito(id) {
+      return preferitiList.includes(id);
+    },
+    async togglePreferito(id) {
+      if (preferitiList.includes(id)) {
+        preferitiList = preferitiList.filter((x) => x !== id);
+        await store.set('meta', META_KEYS.preferiti, preferitiList);
+        notify();
+        return false;
+      }
+      preferitiList = [id, ...preferitiList];
+      await store.set('meta', META_KEYS.preferiti, preferitiList);
+      notify();
+      return true;
+    },
+    async rimuoviPreferito(id) {
+      if (!preferitiList.includes(id)) return;
+      preferitiList = preferitiList.filter((x) => x !== id);
+      await store.set('meta', META_KEYS.preferiti, preferitiList);
+      notify();
+    },
+    reviewDismissed() {
+      return dismissedSet;
+    },
+    reviewResetAt() {
+      return reviewResetAtState;
+    },
+    async rimuoviDalRipasso(idDomanda) {
+      if (dismissedSet.has(idDomanda)) return;
+      dismissedSet.add(idDomanda);
+      await store.set('meta', META_KEYS.reviewDismissed, [...dismissedSet]);
+      notify();
+    },
+    async azzeraRipasso() {
+      dismissedSet.clear();
+      reviewResetAtState = new Date().toISOString();
+      await store.del('meta', META_KEYS.reviewDismissed);
+      await store.set('meta', META_KEYS.reviewResetAt, reviewResetAtState);
+      notify();
+    },
+    async eliminaSimulazione(sessione) {
+      const next = simulazioniList.filter((s) => s.sessione !== sessione);
+      if (next.length === simulazioniList.length) return;
+      simulazioniList = next;
+      await saveSimulazioni();
+    },
+    examDate() {
+      return examDateState;
+    },
+    async salvaExamDate(iso) {
+      examDateState = /^\d{4}-\d{2}-\d{2}$/.test(iso) ? iso : '';
+      if (examDateState) await store.set('meta', META_KEYS.examDate, examDateState);
+      else await store.del('meta', META_KEYS.examDate);
+      notify();
+    },
+    lastExportAt() {
+      return lastExportState;
+    },
+    async segnaEsportazione() {
+      lastExportState = new Date().toISOString();
+      await store.set('meta', META_KEYS.lastExportAt, lastExportState);
+      notify();
+    },
     subscribe(fn) {
       listeners.add(fn);
       return () => {
@@ -336,6 +441,18 @@ export async function createArchive(
     },
     async aggiungiTentativi(nuovi) {
       if (nuovi.length === 0) return;
+      let dismissedChanged = false;
+      for (const t of nuovi) {
+        if (
+          (t.esito === 'sbagliata' || t.esito === 'bianca' || t.esito === 'aperta-0') &&
+          dismissedSet.delete(t.domanda)
+        ) {
+          dismissedChanged = true;
+        }
+      }
+      if (dismissedChanged) {
+        await store.set('meta', META_KEYS.reviewDismissed, [...dismissedSet]);
+      }
       tentativiList.push(...nuovi.map((t) => ({ ...t })));
       await saveTentativi();
     },
@@ -409,6 +526,7 @@ export async function createArchive(
         tentativi: tentativiList.map((t) => ({ ...t })),
         simulazioni: simulazioniList.map((s) => ({ ...s })),
         writtenAttempts: writtenList.map((w) => structuredClone(w)),
+        preferiti: [...preferitiList],
         impostazioni: { ...impostazioniState },
       };
     },
@@ -447,6 +565,16 @@ export async function createArchive(
       writtenList.push(...nuoviWritten.map((w) => structuredClone(w)));
       writtenList.sort((a, b) => String(a.quando).localeCompare(String(b.quando)));
 
+      const rawPreferitiImport = Array.isArray(file['preferiti']) ? file['preferiti'] : [];
+      const nuoviPreferiti = rawPreferitiImport.filter(
+        (id): id is string =>
+          typeof id === 'string' && id.length > 0 && !preferitiList.includes(id),
+      );
+      if (nuoviPreferiti.length > 0) {
+        preferitiList = [...preferitiList, ...nuoviPreferiti];
+        await store.set('meta', META_KEYS.preferiti, preferitiList);
+      }
+
       await store.set('meta', META_KEYS.tentativi, {
         versione: ARCHIVE_VERSION,
         elenco: tentativiList,
@@ -468,7 +596,7 @@ export async function createArchive(
         simulazioni: nuoveSimulazioni.length,
       };
     },
-    async azzera() {
+    async azzeraStatistiche() {
       tentativiList = [];
       simulazioniList = [];
       writtenList = [];
@@ -486,6 +614,36 @@ export async function createArchive(
         elenco: [],
       });
       await store.del('meta', META_KEYS.sessione);
+      notify();
+    },
+    async azzera() {
+      tentativiList = [];
+      simulazioniList = [];
+      writtenList = [];
+      sessioneState = null;
+      preferitiList = [];
+      dismissedSet.clear();
+      reviewResetAtState = null;
+      examDateState = '';
+      lastExportState = null;
+      await store.set('meta', META_KEYS.tentativi, {
+        versione: ARCHIVE_VERSION,
+        elenco: [],
+      });
+      await store.set('meta', META_KEYS.simulazioni, {
+        versione: ARCHIVE_VERSION,
+        elenco: [],
+      });
+      await store.set('meta', META_KEYS.writtenAttempts, {
+        versione: ARCHIVE_VERSION,
+        elenco: [],
+      });
+      await store.del('meta', META_KEYS.sessione);
+      await store.del('meta', META_KEYS.preferiti);
+      await store.del('meta', META_KEYS.reviewDismissed);
+      await store.del('meta', META_KEYS.reviewResetAt);
+      await store.del('meta', META_KEYS.examDate);
+      await store.del('meta', META_KEYS.lastExportAt);
       notify();
     },
   };

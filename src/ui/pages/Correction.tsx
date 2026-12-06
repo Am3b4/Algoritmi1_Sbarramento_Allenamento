@@ -3,6 +3,7 @@ import { frazione, normalizzaDecimi, riepilogoSimulazione } from '../../engine/s
 import { EXAM_RULES } from '../../engine/types';
 import { ReviewCard } from '../components/ReviewCard';
 import { href } from '../router';
+import { copyText } from '../toast';
 import type { AppPageProps } from './Home';
 
 export function Correction(props: AppPageProps) {
@@ -119,6 +120,20 @@ export function Correction(props: AppPageProps) {
           <button type="button" class="btn" onClick={() => window.print()}>
             Stampa / Salva PDF
           </button>
+          {simulazione.seed !== undefined && (
+            <button
+              type="button"
+              class="btn"
+              onClick={() =>
+                copyText(
+                  `${window.location.origin}${window.location.pathname}${href('simulazione', 'condivisa', String(simulazione.seed))}`,
+                  'Link prova condivisa copiato negli appunti.',
+                )
+              }
+            >
+              Copia link prova
+            </button>
+          )}
         </div>
 
         <h2>Le domande</h2>
@@ -127,6 +142,7 @@ export function Correction(props: AppPageProps) {
             key={t.domanda}
             catalog={catalog}
             tentativo={t}
+            archive={archive}
             numero={i + 1}
             onRateOpen={
               catalog.domande.get(t.domanda)?.formato === 'aperta'

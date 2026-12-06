@@ -116,6 +116,8 @@ export interface SimulazioneRecord extends RiepilogoCalcolato {
   durata: number;
   tempoScaduto: boolean;
   domande: readonly string[];
+  seed?: number;
+  condivisa?: boolean;
 }
 
 export interface ImpostazioniUtente {

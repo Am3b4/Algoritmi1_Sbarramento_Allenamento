@@ -12,9 +12,12 @@ import {
 import { durataSimulazioneSecondi } from '../../engine/scoring';
 import {
   altriNumeri,
+  attivitaGiornaliera,
+  backupScaduto,
   perArgomento,
   perLezione,
   perTipo,
+  prontezzaEsame,
   riepilogoAndamento,
   tipiMaiProvati,
   trappole,
@@ -30,6 +33,7 @@ import {
 import type { Archive } from '../../storage/archive';
 import { startTrainingSession } from '../app-data';
 import { ConfirmDialog } from '../components/ConfirmDialog';
+import { Countdown } from '../components/Countdown';
 import { ReviewCard } from '../components/ReviewCard';
 import { TrendChart } from '../components/TrendChart';
 import { ETICHETTE_FREQUENZA, repoGithub } from '../config';
@@ -138,21 +142,53 @@ function downloadJson(filename: string, content: string): void {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
+type ResetMode = 'stats' | 'review' | 'all';
+
+const RESET_INFO: Record<ResetMode, { title: string; msg: string; label: string }> = {
+  stats: {
+    title: 'Azzerare statistiche e storico?',
+    msg: 'Verranno cancellate le risposte registrate, lo storico delle simulazioni e i tentativi scritti. I preferiti, il tema e le preferenze di accessibilità resteranno invariati.',
+    label: 'Azzera statistiche',
+  },
+  review: {
+    title: 'Svuotare la coda di ripasso?',
+    msg: 'Le domande attualmente in coda verranno rimosse dal ripasso spaziato. Solo gli errori futuri entreranno in ripasso. Statistiche e preferiti resteranno invariati.',
+    label: 'Svuota ripasso',
+  },
+  all: {
+    title: 'Azzerare tutti i progressi?',
+    msg: 'Verranno cancellati risposte, simulazioni, esercizi scritti, preferiti, coda di ripasso e data dell’appello da questo browser. Tema e accessibilità resteranno invariati.',
+    label: 'Azzera tutto',
+  },
+};
+
+function heatLevel(count: number): 0 | 1 | 2 | 3 | 4 {
+  if (count <= 0) return 0;
+  if (count < 5) return 1;
+  if (count < 15) return 2;
+  if (count < 30) return 3;
+  return 4;
+}
+
 export function Stats(props: AppPageProps) {
   const { catalog, archive } = props;
   const [level, setLevel] = useState<DetailLevel>('lezione');
   const [showAllTraps, setShowAllTraps] = useState(false);
-  const [confirmResetOpen, setConfirmResetOpen] = useState(false);
+  const [confirmResetMode, setConfirmResetMode] = useState<ResetMode | null>(null);
+  const [confirmDeleteSim, setConfirmDeleteSim] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const tentativi = archive.tentativi();
   const simulazioni = archive.simulazioni();
   const imp = archive.impostazioni();
   const andamento = riepilogoAndamento(simulazioni);
+  const prontezza = prontezzaEsame(catalog, tentativi);
+  const activity = attivitaGiornaliera(tentativi, 84);
   const altri = altriNumeri(tentativi);
   const tutteTrappole = trappole(catalog, tentativi);
   const visibleTraps = showAllTraps ? tutteTrappole : tutteTrappole.slice(0, 8);
   const repo = repoGithub();
+  const showBackupDue = backupScaduto(tentativi.length, archive.lastExportAt());
 
   const risposteCount = (n: number) => (n === 1 ? '1 risposta' : `${n} risposte`);
   const effectiveMinutes = Math.round(durataSimulazioneSecondi(imp.minuti, imp.dsaExtraTime) / 60);
@@ -180,6 +216,21 @@ export function Stats(props: AppPageProps) {
   return (
     <>
       <h1>Statistiche e impostazioni</h1>
+      <Countdown archive={archive} editable />
+
+      {showBackupDue && (
+        <p class="notice" role="status">
+          I tuoi dati sono solo in questo browser e non fai un backup da più di 14 giorni (o mai):{' '}
+          <button
+            type="button"
+            class="linklike"
+            onClick={() => document.getElementById('backup-h')?.scrollIntoView()}
+          >
+            vai al backup
+          </button>
+          .
+        </p>
+      )}
 
       {tentativi.length === 0 ? (
         <section>
@@ -257,10 +308,18 @@ export function Stats(props: AppPageProps) {
                             <td>
                               {s.punteggio >= EXAM_RULES.soglia ? '✓ Superata' : '✗ Non superata'}
                               {s.apertaDaValutare ? ' (aperta da valutare)' : ''}
+                              {s.condivisa ? ' · condivisa' : ''}
                             </td>
                             <td>{formatDurata(s.secondi)}</td>
-                            <td>
+                            <td class="toolbar">
                               <a href={href('correzione', s.sessione)}>Rivedi</a>
+                              <button
+                                type="button"
+                                class="btn small danger"
+                                onClick={() => setConfirmDeleteSim(s.sessione)}
+                              >
+                                Elimina
+                              </button>
                             </td>
                           </tr>
                         ))}
@@ -274,6 +333,50 @@ export function Stats(props: AppPageProps) {
                 Non hai ancora fatto simulazioni: il grafico dei punteggi comparirà dopo la prima.
               </p>
             )}
+          </section>
+
+          <section>
+            <h2>Prontezza e attività</h2>
+            {prontezza ? (
+              <div class="kpi-grid">
+                <div class="kpi-box">
+                  <div class="kpi-label">Punteggio stimato</div>
+                  <div class="kpi-value">
+                    {numeroIt(prontezza.punteggioStimato)}/{EXAM_RULES.massimo}
+                  </div>
+                  <div class="kpi-note">
+                    {prontezza.sufficiente ? '✓ Sopra soglia' : 'Sotto soglia'} (soglia{' '}
+                    {EXAM_RULES.soglia})
+                  </div>
+                </div>
+                <div class="kpi-box">
+                  <div class="kpi-label">Accuratezza recente</div>
+                  <div class="kpi-value">{percento(prontezza.accuratezza)}</div>
+                  <div class="kpi-note">ultime {prontezza.campione} risposte</div>
+                </div>
+              </div>
+            ) : (
+              <p class="muted">
+                Rispondi ad almeno 5 domande per vedere la stima di prontezza sullo sbarramento.
+              </p>
+            )}
+            <figure class="heatmap-wrap">
+              <div class="heatmap" role="img" aria-label="Attività delle ultime 12 settimane">
+                {activity.map((d) => (
+                  <span
+                    key={d.giorno}
+                    class={`heat-cell l${heatLevel(d.count)}`}
+                    title={`${d.giorno}: ${d.count} ${d.count === 1 ? 'risposta' : 'risposte'}`}
+                    aria-hidden="true"
+                  />
+                ))}
+              </div>
+              <figcaption class="small muted">
+                Ultime 12 settimane: {activity.filter((d) => d.count > 0).length} giorni attivi,{' '}
+                {activity.reduce((s, d) => s + d.count, 0)} risposte.{' '}
+                <a href={href('allenamento', 'sprint')}>Sprint sui punti deboli →</a>
+              </figcaption>
+            </figure>
           </section>
 
           <section>
@@ -507,8 +610,8 @@ export function Stats(props: AppPageProps) {
         </label>
       </section>
 
-      <section class="settings-section">
-        <h2>I tuoi dati (Backup JSON)</h2>
+      <section class="settings-section" aria-labelledby="backup-h">
+        <h2 id="backup-h">I tuoi dati (Backup JSON)</h2>
         <p>
           In questo browser ci sono {tentativi.length} risposte e {simulazioni.length} simulazioni.
           Restano solo qui: per passare da un dispositivo all’altro, esporta un file e importalo
@@ -520,6 +623,7 @@ export function Stats(props: AppPageProps) {
             class="btn"
             onClick={() => {
               downloadJson(`algo1-dati-${giornoLocale()}.json`, JSON.stringify(archive.esporta()));
+              void archive.segnaEsportazione();
               showToast('Backup JSON esportato.');
             }}
           >
@@ -535,13 +639,23 @@ export function Stats(props: AppPageProps) {
             hidden
             onChange={handleImportFile}
           />
+        </div>
+        <h3>Azzera progressi</h3>
+        <p class="hint">Tema e preferenze di accessibilità restano sempre invariati.</p>
+        <div class="toolbar">
           <button
             type="button"
-            class="btn danger"
+            class="btn"
             disabled={tentativi.length === 0 && simulazioni.length === 0}
-            onClick={() => setConfirmResetOpen(true)}
+            onClick={() => setConfirmResetMode('stats')}
           >
-            Azzera le statistiche
+            Azzera statistiche e storico
+          </button>
+          <button type="button" class="btn" onClick={() => setConfirmResetMode('review')}>
+            Svuota ripasso
+          </button>
+          <button type="button" class="btn danger" onClick={() => setConfirmResetMode('all')}>
+            Azzera tutti i progressi
           </button>
         </div>
       </section>
@@ -568,16 +682,41 @@ export function Stats(props: AppPageProps) {
       </section>
 
       <ConfirmDialog
-        open={confirmResetOpen}
-        title="Azzerare le statistiche?"
-        message={`Verranno cancellate ${tentativi.length} risposte e ${simulazioni.length} simulazioni da questo browser. Non si può annullare: se vuoi tenerne una copia, esporta prima i dati.`}
-        confirmLabel="Azzera"
+        open={confirmDeleteSim !== null}
+        title="Eliminare questa simulazione?"
+        message="La simulazione verrà rimossa dallo storico. Non si può annullare."
+        confirmLabel="Elimina"
         danger
         onConfirm={() => {
-          setConfirmResetOpen(false);
-          void archive.azzera().then(() => showToast('Statistiche azzerate.'));
+          const targetId = confirmDeleteSim;
+          setConfirmDeleteSim(null);
+          if (targetId) {
+            void archive
+              .eliminaSimulazione(targetId)
+              .then(() => showToast('Simulazione eliminata dallo storico.'));
+          }
         }}
-        onCancel={() => setConfirmResetOpen(false)}
+        onCancel={() => setConfirmDeleteSim(null)}
+      />
+
+      <ConfirmDialog
+        open={confirmResetMode !== null}
+        title={confirmResetMode ? RESET_INFO[confirmResetMode].title : ''}
+        message={confirmResetMode ? RESET_INFO[confirmResetMode].msg : ''}
+        confirmLabel={confirmResetMode ? RESET_INFO[confirmResetMode].label : 'Conferma'}
+        danger={confirmResetMode === 'all'}
+        onConfirm={() => {
+          const mode = confirmResetMode;
+          setConfirmResetMode(null);
+          if (mode === 'stats') {
+            void archive.azzeraStatistiche().then(() => showToast('Statistiche azzerate.'));
+          } else if (mode === 'review') {
+            void archive.azzeraRipasso().then(() => showToast('Coda di ripasso svuotata.'));
+          } else if (mode === 'all') {
+            void archive.azzera().then(() => showToast('Tutti i progressi sono stati azzerati.'));
+          }
+        }}
+        onCancel={() => setConfirmResetMode(null)}
       />
     </>
   );

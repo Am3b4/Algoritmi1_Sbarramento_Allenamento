@@ -13,7 +13,19 @@ import { navigateHash } from '../app-data';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import { OptionGroup } from '../components/OptionGroup';
 import { QuestionBody } from '../components/QuestionBody';
+import { href } from '../router';
+import { copyText, showToast } from '../toast';
 import type { AppPageProps } from './Home';
+
+function parseSharedSeed(raw: string | undefined): number | null {
+  if (!raw || !/^\d+$/.test(raw)) return null;
+  const n = Number(raw);
+  return Number.isInteger(n) && n >= 0 && n <= 0xffffffff ? n : null;
+}
+
+function shareExamUrl(seed: number): string {
+  return `${window.location.origin}${window.location.pathname}${href('simulazione', 'condivisa', String(seed))}`;
+}
 
 function hasAnswer(session: SessioneSimulazione, d: Domanda): boolean {
   const r = session.risposte[d.id];
@@ -21,12 +33,21 @@ function hasAnswer(session: SessioneSimulazione, d: Domanda): boolean {
   return d.formato === 'multipla' ? r.scelta != null : r.testo.trim() !== '';
 }
 
-function createNewSession(catalog: CatalogIndex, archive: Archive): SessioneSimulazione {
-  const domande = componiSimulazione(catalog, archive.tentativi());
+function createNewSession(
+  catalog: CatalogIndex,
+  archive: Archive,
+  sharedSeed?: number,
+): SessioneSimulazione {
+  const seed = sharedSeed ?? newSeed();
+  const rand = rng(seed);
+  const domande = componiSimulazione(
+    catalog,
+    sharedSeed !== undefined ? [] : archive.tentativi(),
+    rand,
+  );
   const now = Date.now();
   const imp = archive.impostazioni();
   const durata = durataSimulazioneSecondi(imp.minuti, imp.dsaExtraTime);
-  const rand = rng(newSeed());
 
   const ordini: SessioneSimulazione['ordini'] = {};
   const risposte: SessioneSimulazione['risposte'] = {};
@@ -50,6 +71,8 @@ function createNewSession(catalog: CatalogIndex, archive: Archive): SessioneSimu
     inizio: now,
     scadenza: now + durata * 1000,
     durata,
+    seed,
+    ...(sharedSeed !== undefined ? { condivisa: true } : {}),
   };
 }
 
@@ -86,6 +109,8 @@ async function finalizeSession(
     durata: session.durata,
     tempoScaduto,
     domande: session.domande,
+    ...(session.seed !== undefined ? { seed: session.seed } : {}),
+    ...(session.condivisa ? { condivisa: true } : {}),
   });
   await archive.cancellaSessione();
   navigateHash(`#/correzione/${encodeURIComponent(session.id)}`);
@@ -106,7 +131,7 @@ function ExamRunner(props: {
   const [remaining, setRemaining] = useState(() =>
     Math.max(0, (initialSession.scadenza - Date.now()) / 1000),
   );
-  const [confirmOpen, setConfirmOpen] = useState(false);
+  const [confirmAction, setConfirmAction] = useState<'submit' | 'abandon' | null>(null);
 
   const forceRender = useCallback(() => setVersion((v) => v + 1), []);
 
@@ -186,10 +211,10 @@ function ExamRunner(props: {
       const delta = (e as CustomEvent<number>).detail;
       if (delta === 1 || delta === -1) goTo(sessionRef.current.indice + delta);
     };
-    const onAppCorrect = () => setConfirmOpen(true);
+    const onAppCorrect = () => setConfirmAction('submit');
 
     const onKeyDown = (e: KeyboardEvent) => {
-      if (confirmOpen || document.querySelector('dialog[open]')) return;
+      if (confirmAction !== null || document.querySelector('dialog[open]')) return;
       if (e.ctrlKey || e.metaKey || e.altKey) return;
       const target = e.target as HTMLElement | null;
       if (target?.matches('textarea, input')) return;
@@ -218,7 +243,7 @@ function ExamRunner(props: {
         goTo(s.indice - 1);
       } else if (e.key === 'Enter' && !target?.matches('button, a')) {
         e.preventDefault();
-        if (s.indice === s.domande.length - 1) setConfirmOpen(true);
+        if (s.indice === s.domande.length - 1) setConfirmAction('submit');
         else goTo(s.indice + 1);
       }
     };
@@ -231,7 +256,7 @@ function ExamRunner(props: {
       window.removeEventListener('app:correct', onAppCorrect);
       document.removeEventListener('keydown', onKeyDown);
     };
-  }, [catalog, chooseOption, confirmOpen, goTo]);
+  }, [catalog, chooseOption, confirmAction, goTo]);
 
   const s = sessionRef.current;
   const n = s.domande.length;
@@ -265,7 +290,21 @@ function ExamRunner(props: {
         <span>
           Domanda {s.indice + 1} di {n}
         </span>
-        <button type="button" class="btn primary" onClick={() => setConfirmOpen(true)}>
+        {s.seed !== undefined && (
+          <button
+            type="button"
+            class="btn"
+            onClick={() =>
+              copyText(shareExamUrl(s.seed!), 'Link prova condivisa copiato negli appunti.')
+            }
+          >
+            Copia link
+          </button>
+        )}
+        <button type="button" class="btn" onClick={() => setConfirmAction('abandon')}>
+          Abbandona
+        </button>
+        <button type="button" class="btn primary" onClick={() => setConfirmAction('submit')}>
           Consegna
         </button>
       </div>
@@ -388,7 +427,7 @@ function ExamRunner(props: {
         </button>
         <span class="spacer" />
         {isLast ? (
-          <button type="button" class="btn primary" onClick={() => setConfirmOpen(true)}>
+          <button type="button" class="btn primary" onClick={() => setConfirmAction('submit')}>
             Consegna
           </button>
         ) : (
@@ -399,24 +438,45 @@ function ExamRunner(props: {
       </div>
 
       <ConfirmDialog
-        open={confirmOpen}
+        open={confirmAction === 'submit'}
         title="Consegnare la prova?"
         message={confirmMsg}
         confirmLabel="Consegna"
         cancelLabel="Continua"
         onConfirm={() => {
-          setConfirmOpen(false);
+          setConfirmAction(null);
           submit(false);
         }}
-        onCancel={() => setConfirmOpen(false)}
+        onCancel={() => setConfirmAction(null)}
+      />
+      <ConfirmDialog
+        open={confirmAction === 'abandon'}
+        title="Abbandonare la simulazione?"
+        message="Le risposte di questa prova non verranno salvate nelle statistiche."
+        confirmLabel="Abbandona"
+        cancelLabel="Continua"
+        danger
+        onConfirm={() => {
+          setConfirmAction(null);
+          closedRef.current = true;
+          if (saveTimerRef.current) clearTimeout(saveTimerRef.current);
+          void archive.cancellaSessione().then(() => {
+            showToast('Simulazione abbandonata.');
+            navigateHash(href('simulazione'));
+          });
+        }}
+        onCancel={() => setConfirmAction(null)}
       />
     </>
   );
 }
 
 export function Exam(props: AppPageProps) {
-  const { catalog, archive } = props;
+  const { params, catalog, archive } = props;
   const [expiredSubmitting, setExpiredSubmitting] = useState(false);
+
+  const sharedSeed = params[0] === 'condivisa' ? parseSharedSeed(params[1]) : null;
+  const badShared = params[0] === 'condivisa' && sharedSeed === null;
 
   const rawSession = archive.sessioneInCorso();
   const validSession =
@@ -434,6 +494,60 @@ export function Exam(props: AppPageProps) {
       void finalizeSession(catalog, archive, validSession, true);
     }
   }, [archive, catalog, expiredSubmitting, validSession]);
+
+  if (badShared) {
+    return (
+      <>
+        <h1>Link prova condivisa non valido</h1>
+        <p class="notice" role="alert">
+          Il codice della simulazione condivisa non è valido.
+        </p>
+        <p class="toolbar">
+          <a class="btn primary" href={href('simulazione')}>
+            Torna alla simulazione
+          </a>
+        </p>
+      </>
+    );
+  }
+
+  if (sharedSeed !== null) {
+    const startShared = () => {
+      const s = createNewSession(catalog, archive, sharedSeed);
+      void archive.salvaSessione(s).then(() => navigateHash(href('simulazione')));
+    };
+
+    return (
+      <>
+        <h1>Simulazione condivisa (#{sharedSeed})</h1>
+        <p class="lead">
+          Prova generata in modo deterministico dal codice <code>{sharedSeed}</code>: chi apre
+          questo link riceve esattamente le stesse 15 domande nello stesso ordine.
+        </p>
+        {validSession && (
+          <p class="notice" role="status">
+            <strong>Hai già una simulazione in corso.</strong> Avviando questa prova condivisa,
+            quella in corso verrà sostituita.
+          </p>
+        )}
+        <p class="toolbar">
+          <button type="button" class="btn primary" onClick={startShared}>
+            {validSession ? 'Sostituisci e avvia prova condivisa' : 'Avvia prova condivisa'}
+          </button>
+          {validSession && (
+            <a class="btn" href={href('simulazione')}>
+              Riprendi quella in corso
+            </a>
+          )}
+          {!validSession && (
+            <a class="btn" href={href('simulazione')}>
+              Annulla
+            </a>
+          )}
+        </p>
+      </>
+    );
+  }
 
   if (!validSession) {
     const imp = archive.impostazioni();
@@ -478,6 +592,18 @@ export function Exam(props: AppPageProps) {
             }}
           >
             Inizia la simulazione
+          </button>
+          <button
+            type="button"
+            class="btn"
+            onClick={() =>
+              copyText(
+                shareExamUrl(newSeed()),
+                'Link di una nuova prova condivisa copiato negli appunti.',
+              )
+            }
+          >
+            Copia link prova condivisa
           </button>
         </p>
       </>

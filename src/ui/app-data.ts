@@ -2,7 +2,12 @@
 
 import { useCallback, useEffect, useState } from 'preact/hooks';
 import { idSessione } from '../engine/date-utils';
-import { componiRipasso, creaAllenamento, type AllenamentoGenerator } from '../engine/selection';
+import {
+  componiRipasso,
+  componiSprint,
+  creaAllenamento,
+  type AllenamentoGenerator,
+} from '../engine/selection';
 import type { CatalogIndex, Domanda, Tentativo } from '../engine/types';
 import { getArchive, type Archive } from '../storage/archive';
 import { getCatalog } from '../storage/catalog';
@@ -108,7 +113,10 @@ export function startTrainingSession(
 }
 
 export function startReviewSession(catalog: CatalogIndex, archive: Archive): void {
-  const { domande } = componiRipasso(catalog, archive.tentativi());
+  const { domande } = componiRipasso(catalog, archive.tentativi(), new Date(), Math.random, {
+    dismissedIds: archive.reviewDismissed(),
+    resetAfter: archive.reviewResetAt(),
+  });
   activePractice = {
     id: idSessione(),
     modalita: 'ripasso',
@@ -120,4 +128,37 @@ export function startReviewSession(catalog: CatalogIndex, archive: Archive): voi
     attuale: null,
   };
   navigateHash('#/allenamento/pratica');
+}
+
+export function startSprintSession(catalog: CatalogIndex, archive: Archive, count = 10): boolean {
+  const domande = componiSprint(catalog, archive.tentativi(), count);
+  if (domande.length === 0) return false;
+  activePractice = {
+    id: idSessione(),
+    modalita: 'allenamento',
+    etichetta: 'Sprint lampo',
+    coda: domande,
+    fatte: 0,
+    giuste: 0,
+    totale: domande.length,
+    attuale: null,
+  };
+  navigateHash('#/allenamento/pratica');
+  return true;
+}
+
+export function startQuestionListSession(domande: readonly Domanda[], etichetta: string): boolean {
+  if (domande.length === 0) return false;
+  activePractice = {
+    id: idSessione(),
+    modalita: 'allenamento',
+    etichetta,
+    coda: [...domande],
+    fatte: 0,
+    giuste: 0,
+    totale: domande.length,
+    attuale: null,
+  };
+  navigateHash('#/allenamento/pratica');
+  return true;
 }

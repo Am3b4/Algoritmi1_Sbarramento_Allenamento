@@ -223,15 +223,27 @@ export function calcolaCoda(tentativi: readonly Tentativo[]): Map<string, VoceCo
   return coda;
 }
 
+export interface RipassoOptions {
+  dismissedIds?: ReadonlySet<string>;
+  resetAfter?: string | null;
+}
+
 /** Domande della coda da ripassare oggi, ordinate dalla più vecchia. */
 export function inScadenza(
   index: CatalogIndex,
   tentativi: readonly Tentativo[],
   oggi: Date | string | number = new Date(),
+  options?: RipassoOptions,
 ): Domanda[] {
   const giorno = giornoLocale(oggi);
-  return [...calcolaCoda(tentativi)]
-    .filter(([id, voce]) => voce.scadenza <= giorno && index.domande.has(id))
+  const resetAfter = options?.resetAfter ?? null;
+  const dismissedIds = options?.dismissedIds;
+  const filtrati = resetAfter ? tentativi.filter((t) => String(t.quando) > resetAfter) : tentativi;
+  return [...calcolaCoda(filtrati)]
+    .filter(
+      ([id, voce]) =>
+        voce.scadenza <= giorno && index.domande.has(id) && !(dismissedIds?.has(id) ?? false),
+    )
     .sort(([, a], [, b]) => a.scadenza.localeCompare(b.scadenza) || a.casella - b.casella)
     .map(([id]) => index.domande.get(id)!)
     .filter(Boolean);
@@ -291,10 +303,11 @@ export function componiRipasso(
   tentativi: readonly Tentativo[],
   oggi: Date | string | number = new Date(),
   random: RandomSource = Math.random,
+  options?: RipassoOptions,
 ): PianoRipasso {
   const rand = toRandomFn(random);
   const { domande: totale, inScadenza: quota, maxAperte } = EXAM_RULES.ripasso;
-  const scadute = inScadenza(index, tentativi, oggi);
+  const scadute = inScadenza(index, tentativi, oggi, options);
   const viste = ultimaVolta(tentativi);
 
   const dallaCoda = scadute.slice(0, quota);
@@ -325,4 +338,58 @@ export function componiRipasso(
     dallaCoda: dallaCoda.length + altre.length,
     daiTipiDeboli: deboli.length,
   };
+}
+
+/**
+ * Sprint lampo (default 10 domande): pesca dalle 3 tipologie più deboli e completa
+ * con altri tipi (preferendo domande a risposta multipla e mai viste).
+ */
+export function componiSprint(
+  index: CatalogIndex,
+  tentativi: readonly Tentativo[],
+  count = 10,
+  random: RandomSource = Math.random,
+): Domanda[] {
+  const rand = toRandomFn(random);
+  const viste = ultimaVolta(tentativi);
+  const classifica = shuffleWith(prioritaTipi(index, tentativi), rand).sort(
+    (a, b) => b.priorita - a.priorita,
+  );
+  const deboli = classifica
+    .filter((r) => r.tentativi > 0 && (r.accuratezza ?? 1) < 1 && r.tipo.formato === 'multipla')
+    .slice(0, 3)
+    .map((r) => r.tipo.id);
+  const fallback = classifica
+    .filter((r) => r.tipo.formato === 'multipla' && !deboli.includes(r.tipo.id))
+    .map((r) => r.tipo.id);
+  const codaTipi = deboli.length > 0 ? [...deboli, ...fallback] : fallback;
+
+  const out: Domanda[] = [];
+  const usate = new Set<string>();
+  let progress = true;
+  while (out.length < count && progress) {
+    progress = false;
+    const giro = deboli.length > 0 && out.length < deboli.length * 3 ? deboli : codaTipi;
+    for (const idTipo of giro) {
+      if (out.length >= count) break;
+      const d = scegliVariante(index, idTipo, viste, usate, rand);
+      if (d) {
+        out.push(d);
+        usate.add(d.id);
+        progress = true;
+      }
+    }
+    if (!progress && giro === deboli) {
+      for (const idTipo of fallback) {
+        if (out.length >= count) break;
+        const d = scegliVariante(index, idTipo, viste, usate, rand);
+        if (d) {
+          out.push(d);
+          usate.add(d.id);
+          progress = true;
+        }
+      }
+    }
+  }
+  return shuffleWith(out, rand);
 }

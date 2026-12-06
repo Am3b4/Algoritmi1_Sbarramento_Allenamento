@@ -6,7 +6,7 @@ import { NotFound } from './pages/NotFound';
 import { usePwaStatus } from './pwa';
 import { href, ROUTES, useLocation, type RouteId } from './router';
 import { useTheme, type ThemePref } from './theme';
-import { ToastHost } from './toast';
+import { showToast, ToastHost } from './toast';
 
 class ErrorBoundary extends Component<
   { routeKey: string; children: ComponentChildren },
@@ -88,6 +88,7 @@ const TheoryPage = lazyPage(() => import('./pages/Theory').then((m) => m.Theory)
 const ExercisesPage = lazyPage(() => import('./pages/Exercises').then((m) => m.Exercises));
 const CorrectionPage = lazyPage(() => import('./pages/Correction').then((m) => m.Correction));
 const StatsPage = lazyPage(() => import('./pages/Stats').then((m) => m.Stats));
+const BookmarksPage = lazyPage(() => import('./pages/Bookmarks').then((m) => m.Bookmarks));
 
 const PAGES: Record<RouteId, PageComp> = {
   home: Home,
@@ -97,6 +98,7 @@ const PAGES: Record<RouteId, PageComp> = {
   teoria: TheoryPage,
   esercizi: ExercisesPage,
   statistiche: StatsPage,
+  preferiti: BookmarksPage,
   correzione: CorrectionPage,
 };
 
@@ -116,12 +118,16 @@ type ShortcutsComp = typeof import('./components/ShortcutsDialog').ShortcutsDial
 let cachedShortcuts: ShortcutsComp | null = null;
 type A11yComp = typeof import('./components/A11yDialog').A11yDialog;
 let cachedA11y: A11yComp | null = null;
+type FormulaComp = typeof import('./components/FormulaDialog').FormulaDialog;
+let cachedFormula: FormulaComp | null = null;
 
 export function App() {
   const { route, params } = useLocation();
   const appData = useAppData();
   const [theme, setTheme] = useTheme();
   const pwa = usePwaStatus();
+  const [formulaOpen, setFormulaOpen] = useState(false);
+  const [FormulaComp, setFormulaComp] = useState<FormulaComp | null>(() => cachedFormula);
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
   const [ShortcutsComp, setShortcutsComp] = useState<ShortcutsComp | null>(() => cachedShortcuts);
   const [a11yOpen, setA11yOpen] = useState(false);
@@ -131,10 +137,15 @@ export function App() {
 
   const Page = route ? PAGES[route] : null;
   const routeKey = `${route ?? 'null'}/${params.join('/')}`;
+  const inExamSession = route === 'simulazione' && Boolean(appData.archive?.sessioneInCorso());
 
   useEffect(() => {
     setNavOpen(false);
   }, [routeKey]);
+
+  useEffect(() => {
+    if (inExamSession && formulaOpen) setFormulaOpen(false);
+  }, [inExamSession, formulaOpen]);
 
   useEffect(() => {
     if (!a11yOpen || cachedA11y) return;
@@ -144,11 +155,33 @@ export function App() {
         cachedA11y = m.A11yDialog;
         if (alive) setA11yDialogComp(() => m.A11yDialog);
       })
-      .catch(() => undefined);
+      .catch(() => {
+        if (!alive) return;
+        setA11yOpen(false);
+        showToast('Impossibile aprire il pannello. Controlla la connessione e riprova.');
+      });
     return () => {
       alive = false;
     };
   }, [a11yOpen]);
+
+  useEffect(() => {
+    if (!formulaOpen || cachedFormula) return;
+    let alive = true;
+    void import('./components/FormulaDialog')
+      .then((m) => {
+        cachedFormula = m.FormulaDialog;
+        if (alive) setFormulaComp(() => m.FormulaDialog);
+      })
+      .catch(() => {
+        if (!alive) return;
+        setFormulaOpen(false);
+        showToast('Impossibile aprire il pannello. Controlla la connessione e riprova.');
+      });
+    return () => {
+      alive = false;
+    };
+  }, [formulaOpen]);
 
   useEffect(() => {
     if (!shortcutsOpen || cachedShortcuts) return;
@@ -158,7 +191,11 @@ export function App() {
         cachedShortcuts = m.ShortcutsDialog;
         if (alive) setShortcutsComp(() => m.ShortcutsDialog);
       })
-      .catch(() => undefined);
+      .catch(() => {
+        if (!alive) return;
+        setShortcutsOpen(false);
+        showToast('Impossibile aprire il pannello. Controlla la connessione e riprova.');
+      });
     return () => {
       alive = false;
     };
@@ -167,11 +204,13 @@ export function App() {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+        if (document.querySelector('dialog[open]')) return;
         e.preventDefault();
         window.dispatchEvent(new CustomEvent('app:correct'));
         return;
       }
       if (e.altKey && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) {
+        if (document.querySelector('dialog[open]')) return;
         e.preventDefault();
         window.dispatchEvent(
           new CustomEvent('app:nav', { detail: e.key === 'ArrowRight' ? 1 : -1 }),
@@ -229,6 +268,17 @@ export function App() {
           </ul>
         </nav>
         <div class="header-actions">
+          {!inExamSession && (
+            <button
+              type="button"
+              class="theme-btn"
+              aria-haspopup="dialog"
+              onClick={() => setFormulaOpen(true)}
+              title="Apri formulario rapido"
+            >
+              Formulario
+            </button>
+          )}
           <button
             type="button"
             class="theme-btn"
@@ -258,6 +308,9 @@ export function App() {
           </button>
         </div>
       </header>
+      {FormulaComp && (
+        <FormulaComp open={formulaOpen && !inExamSession} onClose={() => setFormulaOpen(false)} />
+      )}
       {ShortcutsComp && (
         <ShortcutsComp open={shortcutsOpen} onClose={() => setShortcutsOpen(false)} />
       )}

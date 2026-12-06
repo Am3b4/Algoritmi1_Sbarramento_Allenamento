@@ -5,6 +5,7 @@ import {
   calcolaCoda,
   componiRipasso,
   componiSimulazione,
+  componiSprint,
   creaAllenamento,
   inScadenza,
   prioritaTipi,
@@ -198,5 +199,28 @@ describe('selection engine (catalogo reale 1379 domande)', () => {
     expect(vuoto.domande).toHaveLength(10);
     expect(vuoto.dallaCoda).toBe(0);
     expect(vuoto.domande.every((d) => index.tipi.get(d.tipo)?.frequenza === 'alta')).toBe(true);
+
+    const esclusoId = sbagliate[0]!.id;
+    const filtrate = inScadenza(index, registro, new Date(2026, 10, 3), {
+      dismissedIds: new Set([esclusoId]),
+    });
+    expect(filtrate.some((d) => d.id === esclusoId)).toBe(false);
+
+    const dopoReset = inScadenza(index, registro, new Date(2026, 10, 3), {
+      resetAfter: '2026-11-01T12:00:00',
+    });
+    expect(dopoReset).toHaveLength(0);
+  });
+
+  it('componiSprint dà priorità ai tipi più deboli e restituisce 10 domande uniche', () => {
+    const index = loadRealIndex();
+    const registro = [
+      makeAttempt('L01-T01-01', 'sbagliata', '2026-11-01T10:00:00'),
+      makeAttempt('L01-T01-02', 'sbagliata', '2026-11-01T10:01:00'),
+    ];
+    const sprint = componiSprint(index, registro, 10, rng(7));
+    expect(sprint).toHaveLength(10);
+    expect(new Set(sprint.map((d) => d.id)).size).toBe(10);
+    expect(sprint.some((d) => d.tipo === 'L01-T01')).toBe(true);
   });
 });

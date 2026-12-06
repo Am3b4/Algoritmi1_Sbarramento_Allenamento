@@ -2,10 +2,13 @@ import { describe, expect, it } from 'vitest';
 import catalogoJson from '../../public/dati/catalogo.json';
 import {
   altriNumeri,
+  attivitaGiornaliera,
+  backupScaduto,
   mediaMobile,
   perArgomento,
   perLezione,
   perTipo,
+  prontezzaEsame,
   riepilogoAndamento,
   tipiDeboli,
   tipiMaiProvati,
@@ -120,5 +123,33 @@ describe('stats engine', () => {
       quanteInMedia: 3,
       superate: 2 / 3,
     });
+  });
+
+  it('calcola prontezzaEsame, attivitaGiornaliera e backupScaduto', () => {
+    expect(
+      prontezzaEsame(index, [makeAttempt('L09-T08-01', 'giusta', '2026-11-01T10:00:00Z')]),
+    ).toBeNull();
+    const t5 = [
+      makeAttempt('L09-T08-01', 'giusta', '2026-11-01T10:00:00Z'),
+      makeAttempt('L09-T08-02', 'giusta', '2026-11-01T10:01:00Z'),
+      makeAttempt('L09-T08-03', 'giusta', '2026-11-01T10:02:00Z'),
+      makeAttempt('L09-T08-04', 'giusta', '2026-11-01T10:03:00Z'),
+      makeAttempt('L09-T08-05', 'sbagliata', '2026-11-02T10:00:00Z'),
+    ];
+    const p = prontezzaEsame(index, t5);
+    expect(p).not.toBeNull();
+    expect(p!.campione).toBe(5);
+    expect(p!.punteggioStimato).toBe(21);
+    expect(p!.sufficiente).toBe(true);
+
+    const cells = attivitaGiornaliera(t5, 5, new Date(2026, 10, 2, 12));
+    expect(cells).toHaveLength(5);
+    expect(cells.reduce((s, c) => s + c.count, 0)).toBe(5);
+
+    const now = Date.UTC(2026, 10, 20);
+    expect(backupScaduto(9, null, now)).toBe(false);
+    expect(backupScaduto(10, null, now)).toBe(true);
+    expect(backupScaduto(10, new Date(now - 3 * 86_400_000).toISOString(), now)).toBe(false);
+    expect(backupScaduto(10, new Date(now - 15 * 86_400_000).toISOString(), now)).toBe(true);
   });
 });

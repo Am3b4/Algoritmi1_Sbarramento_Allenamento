@@ -280,4 +280,50 @@ describe('archive storage', () => {
     await archive.azzera();
     expect(archive.writtenAttempts()).toHaveLength(0);
   });
+
+  it('gestisce preferiti, ripasso selettivo, eliminaSimulazione, azzeraStatistiche, data appello e lastExportAt', async () => {
+    const store = await getStore();
+    await store.clearAll();
+    const archive = await createArchive(store, null);
+
+    expect(await archive.togglePreferito('L01-T01-01')).toBe(true);
+    expect(archive.isPreferito('L01-T01-01')).toBe(true);
+    expect(archive.preferiti()).toEqual(['L01-T01-01']);
+    expect(await archive.togglePreferito('L01-T01-01')).toBe(false);
+    expect(archive.preferiti()).toEqual([]);
+
+    await archive.togglePreferito('L02-T01-01');
+    await archive.rimuoviPreferito('L02-T01-01');
+    expect(archive.preferiti()).toEqual([]);
+
+    await archive.togglePreferito('L03-T01-01');
+    await archive.aggiungiSimulazione(sampleSim({ sessione: 's1' }));
+    await archive.aggiungiSimulazione(sampleSim({ sessione: 's2' }));
+    await archive.eliminaSimulazione('s1');
+    expect(archive.simulazioni().map((s) => s.sessione)).toEqual(['s2']);
+
+    await archive.salvaExamDate('2027-01-20');
+    expect(archive.examDate()).toBe('2027-01-20');
+    await archive.segnaEsportazione();
+    expect(archive.lastExportAt()).not.toBeNull();
+
+    await archive.rimuoviDalRipasso('L01-T01-02');
+    expect(archive.reviewDismissed().has('L01-T01-02')).toBe(true);
+    await archive.aggiungiTentativi([
+      sampleAttempt({ domanda: 'L01-T01-02', esito: 'sbagliata', quando: '2026-12-06T10:00:00Z' }),
+    ]);
+    expect(archive.reviewDismissed().has('L01-T01-02')).toBe(false);
+
+    await archive.azzeraRipasso();
+    expect(archive.reviewResetAt()).not.toBeNull();
+
+    await archive.azzeraStatistiche();
+    expect(archive.tentativi()).toHaveLength(0);
+    expect(archive.simulazioni()).toHaveLength(0);
+    expect(archive.preferiti()).toEqual(['L03-T01-01']);
+
+    await archive.azzera();
+    expect(archive.preferiti()).toEqual([]);
+    expect(archive.examDate()).toBe('');
+  });
 });

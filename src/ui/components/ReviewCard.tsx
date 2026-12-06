@@ -9,8 +9,10 @@ import {
   type EsitoTentativo,
   type Tentativo,
 } from '../../engine/types';
+import type { Archive } from '../../storage/archive';
 import { ETICHETTE_FREQUENZA, linkSegnalazione } from '../config';
 import { copyText } from '../toast';
+import { BookmarkButton } from './BookmarkButton';
 import { OpenQuestionBox } from './OpenQuestionBox';
 import { OptionGroup } from './OptionGroup';
 import { QuestionBody } from './QuestionBody';
@@ -149,11 +151,12 @@ export function ReportButton(props: { domanda: Pick<Domanda, 'id' | 'tipo'> }) {
 export function ReviewCard(props: {
   catalog: CatalogIndex;
   tentativo: Tentativo;
+  archive?: Archive;
   numero?: number;
   conData?: boolean;
   onRateOpen?: (voto: 0 | 1 | 2) => void;
 }) {
-  const { catalog, tentativo, numero, conData = false, onRateOpen } = props;
+  const { catalog, tentativo, archive, numero, conData = false, onRateOpen } = props;
   const domanda = catalog.domande.get(tentativo.domanda);
 
   if (!domanda) {
@@ -179,7 +182,10 @@ export function ReviewCard(props: {
           {numero ? `Domanda ${numero}` : formatDataOra(tentativo.quando)}
           {tentativo.incerta ? <span class="muted"> · non eri sicuro</span> : null}
         </h3>
-        <OutcomeBadge tentativo={tentativo} />
+        <span class="toolbar">
+          {archive && <BookmarkButton archive={archive} idDomanda={domanda.id} />}
+          <OutcomeBadge tentativo={tentativo} />
+        </span>
       </div>
       {conData && numero && <p class="muted small">{formatDataOra(tentativo.quando)}</p>}
       <QuestionMeta catalog={catalog} domanda={domanda} />

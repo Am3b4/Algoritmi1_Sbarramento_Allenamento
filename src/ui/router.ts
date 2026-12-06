@@ -2,12 +2,13 @@ import { useEffect, useState } from 'preact/hooks';
 
 export const ROUTES = [
   { id: 'home', path: '/', label: 'Home' },
-  { id: 'simulazione', path: '/simulazione', label: 'Simulazione' },
   { id: 'allenamento', path: '/allenamento', label: 'Allenamento' },
+  { id: 'simulazione', path: '/simulazione', label: 'Simulazione' },
   { id: 'ripasso', path: '/ripasso', label: 'Ripasso' },
   { id: 'teoria', path: '/teoria', label: 'Teoria' },
   { id: 'esercizi', path: '/esercizi', label: 'Esercizi' },
   { id: 'statistiche', path: '/statistiche', label: 'Statistiche' },
+  { id: 'preferiti', path: '/preferiti', label: 'Preferiti' },
   { id: 'correzione', path: '/correzione', label: 'Correzione' },
 ] as const;
 

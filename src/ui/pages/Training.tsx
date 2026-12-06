@@ -13,9 +13,11 @@ import {
   clearPracticeSession,
   getPracticeSession,
   navigateHash,
+  startSprintSession,
   startTrainingSession,
   type PracticeSession,
 } from '../app-data';
+import { BookmarkButton } from '../components/BookmarkButton';
 import { OpenQuestionBox } from '../components/OpenQuestionBox';
 import { OptionGroup } from '../components/OptionGroup';
 import { QuestionBody } from '../components/QuestionBody';
@@ -167,11 +169,10 @@ function PracticeRunner(props: {
       </div>
 
       <article class="q-card">
-        {answered && curr.tentativo && (
-          <div class="q-head" role="status">
-            <OutcomeBadge tentativo={curr.tentativo} />
-          </div>
-        )}
+        <div class="q-head" role="status">
+          {answered && curr.tentativo ? <OutcomeBadge tentativo={curr.tentativo} /> : <span />}
+          <BookmarkButton archive={archive} idDomanda={d.id} />
+        </div>
         {answered && <QuestionMeta catalog={catalog} domanda={d} />}
         <QuestionBody domanda={d} />
 
@@ -332,6 +333,15 @@ function FilterView(props: { catalog: CatalogIndex; archive: Archive }) {
   const { catalog, archive } = props;
   const [, setVersion] = useState(0);
   const bump = () => setVersion((v) => v + 1);
+  const hasActiveFilters = savedFilter.soloAlta || savedFilter.formato !== 'tutte';
+  const [filtersOpen, setFiltersOpen] = useState(
+    () => hasActiveFilters || typeof window === 'undefined' || window.innerWidth > 780,
+  );
+  const resetFilters = () => {
+    savedFilter.soloAlta = false;
+    savedFilter.formato = 'tutte';
+    bump();
+  };
 
   const tutti = tipiConDomande(catalog);
   const matchesFilters = (t: TipoDomanda) =>
@@ -376,45 +386,64 @@ function FilterView(props: { catalog: CatalogIndex; archive: Archive }) {
         tipi si alternano e arrivano prima le domande che non hai mai visto.
       </p>
 
-      <div class="filter-box">
-        <label class="check">
-          <input
-            type="checkbox"
-            checked={savedFilter.soloAlta}
-            onChange={(e) => {
-              savedFilter.soloAlta = e.currentTarget.checked;
-              bump();
-            }}
-          />
-          <span>
-            Solo frequenza alta <span class="muted">(i tipi già usciti nelle prove ufficiali)</span>
-          </span>
-        </label>
+      <p class="toolbar">
+        <button type="button" class="btn" onClick={() => startSprintSession(catalog, archive)}>
+          ⚡ Sprint lampo (10 domande)
+        </button>
+      </p>
 
-        <label class="check">
-          <span>Formato</span>
-          <select
-            value={savedFilter.formato}
-            onChange={(e) => {
-              savedFilter.formato = e.currentTarget.value as 'tutte' | FormatoDomanda;
-              bump();
-            }}
-          >
-            <option value="tutte">Tutte</option>
-            <option value="multipla">Solo a risposta multipla</option>
-            <option value="aperta">Solo aperte</option>
-          </select>
-        </label>
+      <details
+        class="filters"
+        open={filtersOpen}
+        onToggle={(e) => setFiltersOpen(e.currentTarget.open)}
+      >
+        <summary>Filtri {hasActiveFilters && <span class="badge">attivi</span>}</summary>
+        <div class="filter-box">
+          <label class="check">
+            <input
+              type="checkbox"
+              checked={savedFilter.soloAlta}
+              onChange={(e) => {
+                savedFilter.soloAlta = e.currentTarget.checked;
+                bump();
+              }}
+            />
+            <span>
+              Solo frequenza alta{' '}
+              <span class="muted">(i tipi già usciti nelle prove ufficiali)</span>
+            </span>
+          </label>
 
-        <div class="toolbar">
-          <button type="button" class="btn small" onClick={() => toggleTypes(tutti, true)}>
-            Seleziona tutto
-          </button>
-          <button type="button" class="btn small" onClick={() => toggleTypes(tutti, false)}>
-            Deseleziona tutto
-          </button>
+          <label class="check">
+            <span>Formato</span>
+            <select
+              value={savedFilter.formato}
+              onChange={(e) => {
+                savedFilter.formato = e.currentTarget.value as 'tutte' | FormatoDomanda;
+                bump();
+              }}
+            >
+              <option value="tutte">Tutte</option>
+              <option value="multipla">Solo a risposta multipla</option>
+              <option value="aperta">Solo aperte</option>
+            </select>
+          </label>
+
+          <div class="toolbar">
+            <button type="button" class="btn small" onClick={() => toggleTypes(tutti, true)}>
+              Seleziona tutto
+            </button>
+            <button type="button" class="btn small" onClick={() => toggleTypes(tutti, false)}>
+              Deseleziona tutto
+            </button>
+            {hasActiveFilters && (
+              <button type="button" class="btn small" onClick={resetFilters}>
+                Azzera filtri
+              </button>
+            )}
+          </div>
         </div>
-      </div>
+      </details>
 
       <ul class="lesson-list">
         {catalog.lezioni.map((lezione) => {
@@ -521,13 +550,20 @@ function FilterView(props: { catalog: CatalogIndex; archive: Archive }) {
 export function Training(props: AppPageProps) {
   const { params, catalog, archive } = props;
   const isPractice = params[0] === 'pratica';
+  const isSprint = params[0] === 'sprint';
   const session = isPractice ? getPracticeSession() : null;
 
   useEffect(() => {
-    if (isPractice && !session) {
+    if (isSprint) {
+      if (!startSprintSession(catalog, archive)) {
+        navigateHash(href('allenamento'));
+      }
+    } else if (isPractice && !session) {
       navigateHash(href('allenamento'));
     }
-  }, [isPractice, session]);
+  }, [archive, catalog, isPractice, isSprint, session]);
+
+  if (isSprint) return <p class="muted">Avvio Sprint lampo…</p>;
 
   if (isPractice) {
     if (!session) return null;

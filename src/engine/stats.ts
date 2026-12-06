@@ -1,5 +1,6 @@
 // Calcoli puri per statistiche e dashboard Home.
 
+import { aggiungiGiorni, giornoLocale } from './date-utils';
 import { frazione, punti, valido } from './scoring';
 import { prioritaTipi, type PrioritaTipo } from './selection';
 import {
@@ -224,4 +225,74 @@ export function altriNumeri(tentativi: readonly Tentativo[]): AltriNumeri {
       saldo: incerte.reduce((s, t) => s + punti(t.esito), 0),
     },
   };
+}
+
+export interface ProntezzaEsame {
+  punteggioStimato: number;
+  accuratezza: number;
+  campione: number;
+  sufficiente: boolean;
+}
+
+/** Stima del punteggio sullo sbarramento (/30) dalle ultime 30 risposte valide (almeno 5). */
+export function prontezzaEsame(
+  _index: CatalogIndex,
+  tentativi: readonly Tentativo[],
+): ProntezzaEsame | null {
+  const validi = tentativi
+    .filter(valido)
+    .sort((a, b) => String(a.quando).localeCompare(String(b.quando)));
+  if (validi.length < 5) return null;
+  const recenti = validi.slice(-30);
+  const mediaPunti = recenti.reduce((s, t) => s + punti(t.esito), 0) / recenti.length;
+  const mediaFraz = recenti.reduce((s, t) => s + frazione(t.esito), 0) / recenti.length;
+  const domandeEsame = EXAM_RULES.multipleSimulazione + 1;
+  const grezzo = mediaPunti * domandeEsame;
+  const punteggioStimato = Math.round(Math.min(EXAM_RULES.massimo, Math.max(0, grezzo)) * 10) / 10;
+  return {
+    punteggioStimato,
+    accuratezza: mediaFraz,
+    campione: recenti.length,
+    sufficiente: punteggioStimato >= EXAM_RULES.soglia,
+  };
+}
+
+export interface GiornoAttivita {
+  giorno: string;
+  count: number;
+}
+
+/** Conteggio giornaliero delle risposte negli ultimi `giorni` giorni (default 84 = 12 settimane). */
+export function attivitaGiornaliera(
+  tentativi: readonly Tentativo[],
+  giorni = 84,
+  oggi: Date | string | number = new Date(),
+): GiornoAttivita[] {
+  const mappa = new Map<string, number>();
+  for (const t of tentativi) {
+    if (!valido(t)) continue;
+    const d = new Date(t.quando);
+    if (Number.isNaN(d.getTime())) continue;
+    const g = giornoLocale(d);
+    mappa.set(g, (mappa.get(g) ?? 0) + 1);
+  }
+  const fine = giornoLocale(oggi);
+  const out: GiornoAttivita[] = [];
+  for (let i = giorni - 1; i >= 0; i--) {
+    const g = aggiungiGiorni(fine, -i);
+    out.push({ giorno: g, count: mappa.get(g) ?? 0 });
+  }
+  return out;
+}
+
+/** True se ci sono almeno 10 risposte e l'ultimo backup manca o ha più di 14 giorni. */
+export function backupScaduto(
+  tentativiCount: number,
+  lastExportAt: string | null | undefined,
+  now = Date.now(),
+): boolean {
+  if (tentativiCount < 10) return false;
+  if (!lastExportAt) return true;
+  const t = Date.parse(lastExportAt);
+  return Number.isNaN(t) || now - t > 14 * 86_400_000;
 }

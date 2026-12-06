@@ -3,7 +3,16 @@ import { findViolations, missingIgnores } from './copyright-rules.mjs';
 
 describe('findViolations', () => {
   it('accetta i file del progetto', () => {
-    expect(findViolations(['index.html', 'src/main.tsx', 'docs/CATALOGO-FEATURE.md'])).toEqual([]);
+    expect(
+      findViolations([
+        'index.html',
+        'src/main.tsx',
+        'docs/CATALOGO-FEATURE.md',
+        'public/icon-192.png',
+        'public/icon-512.png',
+        'public/apple-touch-icon.png',
+      ]),
+    ).toEqual([]);
   });
 
   it('rifiuta cartelle del corso, PDF, immagini raster e pagine salvate', () => {
