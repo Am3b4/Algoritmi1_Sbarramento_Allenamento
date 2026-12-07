@@ -12,6 +12,7 @@
   border: 1px solid var(--border);
   border-radius: var(--radius);
   padding: 12px 14px;
+  box-shadow: var(--shadow-sm);
 }
 
 .kpi-label {
@@ -22,6 +23,7 @@
 .kpi-value {
   font-size: 1.5rem;
   font-weight: 700;
+  font-variant-numeric: tabular-nums;
   line-height: 1.25;
   margin-top: 4px;
 }
@@ -41,11 +43,18 @@
   border-radius: var(--radius);
   background: var(--notice-bg);
   color: var(--notice-text);
+  box-shadow: var(--shadow-sm);
   text-decoration: none;
+  transition:
+    border-color var(--dur-fast) var(--ease-out),
+    box-shadow var(--dur-med) var(--ease-out),
+    transform var(--dur-fast) var(--ease-out);
 }
 
 .banner-link:hover {
   border-color: var(--accent);
+  box-shadow: var(--shadow-md);
+  transform: translateY(-1px);
 }
 
 .card-badge {
@@ -81,14 +90,27 @@
   border: 1px solid var(--border);
   border-radius: var(--radius);
   background: var(--surface);
+  box-shadow: var(--shadow-sm);
   color: var(--text);
   font: inherit;
   text-align: left;
   cursor: pointer;
+  transition:
+    border-color var(--dur-fast) var(--ease-out),
+    background-color var(--dur-fast) var(--ease-out),
+    box-shadow var(--dur-med) var(--ease-out),
+    transform var(--dur-fast) var(--ease-out);
 }
 
 .weak-btn:hover {
   border-color: var(--accent);
+  background: var(--accent-soft);
+  box-shadow: var(--shadow-md);
+  transform: translateY(-1px);
+}
+
+.weak-btn:active {
+  transform: translateY(0) scale(0.99);
 }
 
 .weak-meta {
@@ -116,6 +138,7 @@
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
   padding: 16px;
   margin: 16px 0;
 }
@@ -152,12 +175,13 @@
 .code-box {
   margin: 10px 0;
   padding: 10px 12px;
-  background: var(--bg);
+  background: var(--surface-2);
   border: 1px solid var(--border);
   border-radius: var(--radius);
   overflow-x: auto;
   max-width: 100%;
   font-family: var(--mono);
+  font-variant-ligatures: none;
   font-size: 0.9rem;
   line-height: 1.45;
   white-space: pre;
@@ -221,6 +245,7 @@
 
 .arr-idx {
   font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
   font-size: 0.7rem;
   line-height: 1.1;
   color: var(--muted);
@@ -237,6 +262,7 @@
   border-right-width: 0;
   background: var(--bg);
   font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
   font-size: 0.85rem;
 }
 
@@ -277,10 +303,20 @@
   font: inherit;
   text-align: left;
   cursor: pointer;
+  transition:
+    border-color var(--dur-fast) var(--ease-out),
+    background-color var(--dur-fast) var(--ease-out),
+    box-shadow var(--dur-fast) var(--ease-out),
+    transform var(--dur-fast) var(--ease-out);
 }
 
-.opt-btn:hover:not(:disabled) {
+.opt-btn:hover:not(:disabled):not(.opt-locked) {
   border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.opt-btn:active:not(:disabled):not(.opt-locked) {
+  transform: scale(0.99);
 }
 
 .opt-btn[aria-checked='true']:not(.opt-locked) {
@@ -316,6 +352,10 @@
   font-family: var(--mono);
   font-weight: 700;
   font-size: 0.9rem;
+  transition:
+    background-color var(--dur-fast) var(--ease-out),
+    border-color var(--dur-fast) var(--ease-out),
+    color var(--dur-fast) var(--ease-out);
 }
 
 .opt-btn[aria-checked='true']:not(.opt-locked) .opt-letter {
@@ -362,16 +402,27 @@
   background: var(--surface);
   border: 1px solid var(--border-strong);
   border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+}
+
+@supports (backdrop-filter: blur(10px)) {
+  .exam-bar {
+    background: var(--header-bg);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+  }
 }
 
 .exam-timer {
   font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
   font-size: 1.15rem;
   font-weight: 700;
 }
 
 .exam-timer.urgent {
   color: var(--ko);
+  animation: urgent-pulse 1.2s ease-in-out infinite;
 }
 
 .exam-grid {
@@ -393,8 +444,21 @@
   background: var(--surface);
   color: var(--text);
   font: inherit;
+  font-variant-numeric: tabular-nums;
   font-size: 0.85rem;
   cursor: pointer;
+  transition:
+    background-color var(--dur-fast) var(--ease-out),
+    border-color var(--dur-fast) var(--ease-out),
+    transform var(--dur-fast) var(--ease-out);
+}
+
+.exam-cell:hover {
+  border-color: var(--accent);
+}
+
+.exam-cell:active {
+  transform: scale(0.95);
 }
 
 .exam-cell.is-answered {
@@ -427,9 +491,10 @@
   margin-top: 6px;
   border: 1px solid var(--border-strong);
   border-radius: var(--radius);
-  background: var(--bg);
+  background: var(--surface-2);
   color: var(--text);
   font-family: var(--mono);
+  font-variant-ligatures: none;
   font-size: 0.9rem;
   line-height: 1.45;
   resize: vertical;
@@ -464,6 +529,11 @@
   background: var(--accent);
   border-color: var(--accent);
   color: var(--accent-text);
+}
+
+.btn[aria-pressed='true']:hover:not(:disabled) {
+  background: var(--accent);
+  filter: brightness(1.06);
 }
 
 .outcome-badge {
@@ -505,6 +575,7 @@
   margin-top: 14px;
   padding-top: 12px;
   border-top: 1px solid var(--border);
+  animation: fade-slide-in var(--dur-med) var(--ease-out);
 }
 
 .trap-callout {
@@ -620,7 +691,7 @@
   background: var(--surface);
   border: 1px solid var(--border-strong);
   border-radius: var(--radius);
-  box-shadow: 0 4px 14px rgb(0 0 0 / 0.12);
+  box-shadow: var(--shadow-md);
 }
 
 /* Correzione, Statistiche e Grafico */
@@ -981,9 +1052,10 @@
   padding: 12px 14px;
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  background: var(--bg);
+  background: var(--surface-2);
   overflow-x: auto;
   font-family: var(--mono);
+  font-variant-ligatures: none;
   font-size: 0.92rem;
   line-height: 1.5;
 }
@@ -993,7 +1065,7 @@
   padding: 10px 14px;
   border-left: 4px solid var(--accent);
   border-radius: 0 var(--radius) var(--radius) 0;
-  background: var(--bg);
+  background: var(--surface-2);
 }
 
 .theory-body blockquote p:last-child {
@@ -1015,8 +1087,12 @@
   vertical-align: top;
 }
 
+.theory-body td {
+  font-variant-numeric: tabular-nums;
+}
+
 .theory-body th {
-  background: var(--bg);
+  background: var(--surface-2);
   font-weight: 700;
 }
 

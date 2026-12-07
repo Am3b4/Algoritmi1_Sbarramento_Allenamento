@@ -61,8 +61,8 @@ export function A11yDialog(props: { open: boolean; onClose: () => void }) {
               onChange={(e) => setPrefs({ ...prefs, highContrast: e.currentTarget.checked })}
             />
             <span>
-              <strong>Alto contrasto (WCAG AAA ≥ 7:1)</strong> — contrasto massimo nel tema chiaro e
-              scuro.
+              <strong>Alto contrasto (WCAG AAA ≥ 7:1)</strong> — contrasto massimo nei temi chiaro,
+              carta e scuro.
             </span>
           </label>
           <label class="check">
@@ -72,8 +72,19 @@ export function A11yDialog(props: { open: boolean; onClose: () => void }) {
               onChange={(e) => setPrefs({ ...prefs, dsaReading: e.currentTarget.checked })}
             />
             <span>
-              <strong>Lettura facilitata (DSA)</strong> — spaziatura lettere/parole e interlinea
-              aumentate, righe più contenute.
+              <strong>Lettura facilitata (DSA)</strong> — font Atkinson Hyperlegible, spaziatura
+              lettere/parole e interlinea aumentate, righe più contenute.
+            </span>
+          </label>
+          <label class="check">
+            <input
+              type="checkbox"
+              checked={prefs.reducedMotion}
+              onChange={(e) => setPrefs({ ...prefs, reducedMotion: e.currentTarget.checked })}
+            />
+            <span>
+              <strong>Riduci animazioni</strong> — disattiva transizioni, effetti di apertura e
+              micro-interazioni.
             </span>
           </label>
         </fieldset>
@@ -81,8 +92,8 @@ export function A11yDialog(props: { open: boolean; onClose: () => void }) {
         <section class="a11y-preview" aria-label="Anteprima di lettura">
           <h3>Anteprima</h3>
           <p>
-            Esempio di testo: <span class="badge">Esame</span> verifica la risposta prima di
-            confermare.
+            Esempio di testo: <span class="badge">Esame</span> verifica <code>O(n log n)</code> e
+            premi <kbd>Ctrl+Invio</kbd> per confermare.
           </p>
           <p class="muted small">
             I movimenti ridotti e il contrasto di sistema del browser/OS vengono sempre rispettati
