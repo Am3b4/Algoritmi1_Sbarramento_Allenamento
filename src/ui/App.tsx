@@ -126,8 +126,8 @@ const THEME_SHORT: Record<ThemePref, string> = {
 function ThemeIcon({ theme }: { theme: ThemePref }) {
   const common = {
     class: 'theme-icon',
-    width: 15,
-    height: 15,
+    width: 16,
+    height: 16,
     viewBox: '0 0 24 24',
     fill: 'none',
     stroke: 'currentColor',
@@ -343,7 +343,7 @@ export function App() {
           </button>
           <button
             type="button"
-            class="theme-btn"
+            class="theme-btn theme-cycle-btn"
             aria-label={`${THEME_LABEL[theme]} (clicca per cambiare)`}
             title={THEME_LABEL[theme]}
             onClick={() => setTheme(THEME_NEXT[theme])}

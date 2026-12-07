@@ -10,6 +10,7 @@ const esc = (s: string) =>
 
 const ANCHOR = /\s*\{#([a-z0-9-]+)\}\s*$/;
 const SAFE_HTML_TAG = /^<\/?(?:sup|sub|kbd|br)\s*\/?>$/i;
+const SAFE_CODE_TAG = /&lt;(\/?)(sup|sub)&gt;/gi;
 const SAFE_HREF = /^(?:#\/|\/|https:\/\/)/i;
 const SAFE_IMG_SRC = /^(?:\.\/|\/|assets\/|[^:]+$)/i;
 
@@ -22,6 +23,10 @@ marked.use({
   renderer: {
     html(token: Tokens.HTML | Tokens.Tag) {
       return SAFE_HTML_TAG.test(token.raw.trim()) ? token.raw : esc(token.raw);
+    },
+    codespan(token: Tokens.Codespan) {
+      const safe = esc(token.text).replace(SAFE_CODE_TAG, '<$1$2>');
+      return `<code>${safe}</code>`;
     },
     link(token: Tokens.Link) {
       const inner = this.parser.parseInline(token.tokens);

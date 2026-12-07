@@ -103,6 +103,9 @@
   gap: 8px;
   align-items: center;
 }
+.toolbar + h1 {
+  margin-top: 20px;
+}
 
 input[type='text'],
 input[type='search'],
@@ -162,6 +165,12 @@ legend {
   border-radius: var(--radius-sm);
   background: var(--surface-2);
   border: 1px solid var(--border);
+}
+
+code sup,
+code sub {
+  font-size: 0.76em;
+  line-height: 0;
 }
 
 kbd {
@@ -450,6 +459,18 @@ table.history tbody tr:hover {
     background: #ffffff !important;
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
+  }
+  #app {
+    display: block !important;
+    min-height: auto !important;
+  }
+  main {
+    max-width: none !important;
+    padding: 0 !important;
+  }
+  .page-view {
+    animation: none !important;
+    transform: none !important;
   }
   .site-header,
   .site-footer,

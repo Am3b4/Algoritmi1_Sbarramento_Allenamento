@@ -280,33 +280,45 @@ function ExamRunner(props: {
   return (
     <>
       <div class="exam-bar">
-        <span
-          class={`exam-timer${remaining <= 120 ? ' urgent' : ''}`}
-          role="timer"
-          aria-label="Tempo rimasto"
-        >
-          {formatDurata(Math.ceil(remaining))}
-        </span>
-        <span>
-          Domanda {s.indice + 1} di {n}
-        </span>
-        {s.seed !== undefined && (
+        <div class="exam-bar-meta">
+          <span
+            class={`exam-timer${remaining <= 120 ? ' urgent' : ''}`}
+            role="timer"
+            aria-label="Tempo rimasto"
+          >
+            {formatDurata(Math.ceil(remaining))}
+          </span>
+          <span class="exam-counter">
+            Domanda {s.indice + 1} / {n}
+          </span>
+        </div>
+        <div class="exam-bar-actions">
+          {s.seed !== undefined && (
+            <button
+              type="button"
+              class="btn small"
+              onClick={() =>
+                copyText(shareExamUrl(s.seed!), 'Link prova condivisa copiato negli appunti.')
+              }
+            >
+              Copia link
+            </button>
+          )}
           <button
             type="button"
-            class="btn"
-            onClick={() =>
-              copyText(shareExamUrl(s.seed!), 'Link prova condivisa copiato negli appunti.')
-            }
+            class="btn small danger"
+            onClick={() => setConfirmAction('abandon')}
           >
-            Copia link
+            Abbandona
           </button>
-        )}
-        <button type="button" class="btn" onClick={() => setConfirmAction('abandon')}>
-          Abbandona
-        </button>
-        <button type="button" class="btn primary" onClick={() => setConfirmAction('submit')}>
-          Consegna
-        </button>
+          <button
+            type="button"
+            class="btn small primary"
+            onClick={() => setConfirmAction('submit')}
+          >
+            Consegna
+          </button>
+        </div>
       </div>
 
       <nav class="exam-grid" aria-label="Domande della prova">
@@ -325,13 +337,15 @@ function ExamRunner(props: {
               type="button"
               class={cls}
               aria-current={i === s.indice ? 'true' : undefined}
-              aria-label={`Domanda ${i + 1}: ${ans ? 'risposta data' : 'in bianco'}${unc ? ', non sicuro' : ''}`}
+              aria-label={`Domanda ${i + 1}: ${ans ? 'risposta data' : 'in bianco'}`}
               onClick={() => goTo(i)}
             >
               <span>{i + 1}</span>
-              <span class="exam-mark" aria-hidden="true">
-                {unc ? '?' : ans ? '✓' : ''}
-              </span>
+              {(unc || ans) && (
+                <span class="exam-mark" aria-hidden="true">
+                  {unc ? '?' : '✓'}
+                </span>
+              )}
             </button>
           );
         })}
@@ -349,6 +363,7 @@ function ExamRunner(props: {
 
         {d.formato === 'multipla' ? (
           <OptionGroup
+            key={d.id}
             domanda={d}
             ordine={s.ordini[d.id] ?? [0, 1, 2, 3]}
             scelta={r.scelta}
@@ -389,31 +404,20 @@ function ExamRunner(props: {
           </div>
         )}
 
-        <div class="toolbar" style={{ marginTop: '14px' }}>
-          {d.formato === 'multipla' && (
+        {d.formato === 'multipla' && (
+          <div class="toolbar" style={{ marginTop: '14px' }}>
             <button
               type="button"
               class="btn"
+              disabled={r.scelta == null}
               onClick={() => {
                 if (r.scelta != null) chooseOption(r.scelta);
               }}
             >
               Lascia in bianco
             </button>
-          )}
-          <button
-            type="button"
-            class="btn"
-            aria-pressed={r.incerta ? 'true' : 'false'}
-            onClick={() => {
-              r.incerta = !r.incerta;
-              persist();
-              forceRender();
-            }}
-          >
-            Non sono sicuro
-          </button>
-        </div>
+          </div>
+        )}
       </article>
 
       <div class="toolbar">
@@ -571,7 +575,8 @@ export function Exam(props: AppPageProps) {
             {EXAM_RULES.massimo}.
           </li>
           <li>
-            Puoi saltare avanti e indietro tra le domande e segnare quelle su cui non sei sicuro.
+            Puoi saltare avanti e indietro tra le domande e deselezionare una risposta cliccandola
+            di nuovo o con «Lascia in bianco».
           </li>
           <li>
             La domanda aperta la valuti tu dopo la consegna, confrontandola con la soluzione. Puoi

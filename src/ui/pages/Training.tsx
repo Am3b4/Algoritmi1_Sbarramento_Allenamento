@@ -179,6 +179,7 @@ function PracticeRunner(props: {
         {d.formato === 'multipla' ? (
           <>
             <OptionGroup
+              key={d.id}
               domanda={d}
               ordine={curr.ordine}
               scelta={answered ? (curr.tentativo?.scelta ?? null) : curr.scelta}

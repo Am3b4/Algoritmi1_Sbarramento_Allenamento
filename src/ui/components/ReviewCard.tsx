@@ -193,6 +193,7 @@ export function ReviewCard(props: {
 
       {domanda.formato === 'multipla' ? (
         <OptionGroup
+          key={domanda.id}
           domanda={domanda}
           ordine={[0, 1, 2, 3]}
           scelta={tentativo.scelta ?? null}

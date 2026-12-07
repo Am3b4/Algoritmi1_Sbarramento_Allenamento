@@ -39,7 +39,7 @@ export function OptionGroup(props: {
   const comeArray = opzioniComeArray(domanda.opzioni);
 
   return (
-    <div class="opt-group" role="radiogroup" aria-label="Opzioni di risposta">
+    <div class="opt-group" key={domanda.id} role="radiogroup" aria-label="Opzioni di risposta">
       {ordine.map((indice, posto) => {
         const optionText = domanda.opzioni[indice] ?? '';
         const isRight = indice === domanda.corretta;
@@ -50,11 +50,13 @@ export function OptionGroup(props: {
           cls += ' opt-locked';
           if (isRight) cls += ' opt-ok';
           else if (isSelected) cls += ' opt-ko';
+        } else if (isSelected) {
+          cls += ' is-selected';
         }
 
         return (
           <button
-            key={indice}
+            key={`${domanda.id}-${indice}`}
             type="button"
             role="radio"
             aria-checked={isSelected ? 'true' : 'false'}
@@ -62,7 +64,10 @@ export function OptionGroup(props: {
             class={cls}
             onClick={corretta ? undefined : () => onSelect?.(indice)}
           >
-            <span class="opt-letter" aria-hidden="true">
+            <span
+              class={!corretta && isSelected ? 'opt-letter is-selected' : 'opt-letter'}
+              aria-hidden="true"
+            >
               {LETTERE[posto] ?? ''}
             </span>
             <span class="opt-content">

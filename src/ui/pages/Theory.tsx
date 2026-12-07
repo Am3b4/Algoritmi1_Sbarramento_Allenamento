@@ -132,11 +132,11 @@ function TheoryDetailView(props: AppPageProps & { sheet: TheorySheet; anchor?: s
         </nav>
       )}
 
-      <article class="q-card">
+      <article class="q-card theory-card">
         <Md src={sheet.markdown} class="theory-body" />
       </article>
 
-      <div class="toolbar no-print">
+      <div class="toolbar no-print theory-nav">
         {prevSheet ? (
           <a class="btn" href={href('teoria', prevSheet.id)}>
             ← Lez. {prevSheet.lezione}: {prevSheet.title}

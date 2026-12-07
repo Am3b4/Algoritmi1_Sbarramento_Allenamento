@@ -512,8 +512,14 @@ kbd {
 .theme-btn:active {
   transform: scale(0.97);
 }
+.theme-cycle-btn {
+  min-width: 7.4em;
+  justify-content: center;
+}
 .theme-icon {
-  flex: 0 0 auto;
+  width: 16px;
+  height: 16px;
+  flex: 0 0 16px;
 }
 
 .nav-toggle {
@@ -711,7 +717,7 @@ h4 {
 .card:active {
   transform: translateY(0) scale(0.99);
 }
-.card span {
+.card > span {
   color: var(--muted);
 }
 
