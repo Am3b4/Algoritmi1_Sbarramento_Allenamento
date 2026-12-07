@@ -367,6 +367,47 @@ table.history tbody tr:hover {
   border-bottom: 1px solid var(--border);
   z-index: 1;
 }
+.drawer-tabs {
+  order: 3;
+  flex-basis: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.drawer-tabs button {
+  min-height: 38px;
+  padding: 6px 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    background-color var(--dur-fast) var(--ease-out),
+    border-color var(--dur-fast) var(--ease-out),
+    color var(--dur-fast) var(--ease-out),
+    transform var(--dur-fast) var(--ease-out);
+}
+.drawer-tabs button:hover {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+.drawer-tabs button:active {
+  transform: scale(0.97);
+}
+.drawer-tabs button[aria-current='true'] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-text);
+  font-weight: 600;
+}
+.drawer-tabs button[aria-current='true']:hover {
+  background: var(--accent);
+  filter: brightness(1.06);
+}
 .drawer-body {
   padding: 8px 16px 32px;
 }

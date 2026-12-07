@@ -1307,6 +1307,14 @@
   margin-top: 14px;
 }
 
+.formula-sec ul li + li {
+  margin-top: 6px;
+}
+
+.formula-sec .toolbar {
+  margin-top: 16px;
+}
+
 .heatmap-wrap {
   margin: 8px 0 16px;
 }
