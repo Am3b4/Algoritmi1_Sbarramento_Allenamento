@@ -85,6 +85,9 @@ export function Home(props: AppPageProps) {
 
   return (
     <>
+      <p class="hub-back">
+        <a href="https://am3b4.github.io/AllenamentoInformatica/">← Tutte le materie</a>
+      </p>
       <h1>Algoritmi 1 — Allenamento</h1>
       <p class="lead">
         {catalog.domande.size} domande su {catalog.lezioni.length} lezioni. Test di sbarramento: 15
